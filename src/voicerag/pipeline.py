@@ -1,19 +1,41 @@
-"""Ingestion pipeline: PDF file -> chunks -> vectors -> vector store."""
+"""Pipelines: indexing (PDF -> vector store) and question answering."""
 
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+import time
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from voicerag.chunking import chunk_pages
 from voicerag.config import Settings
 from voicerag.embeddings import Embedder
+from voicerag.generation import Answer, Generator
 from voicerag.pdf_reader import read_pdf
+from voicerag.retrieval import Retriever
 from voicerag.text_cleaner import clean_pages
 from voicerag.vector_store import VectorStore
 
 logger = logging.getLogger(__name__)
+
+
+def ask(
+    question: str,
+    retriever: Retriever,
+    generator: Generator,
+    history: list[dict] | None = None,
+    doc_ids: list[str] | None = None,
+) -> Answer:
+    """Question-answering pipeline: (rewrite follow-up) -> retrieve -> generate.
+
+    `history` is a list of {"role": "user"|"assistant", "content": str}.
+    Retrieval uses the standalone question; the model still sees the original.
+    """
+    started = time.perf_counter()
+    standalone = generator.condense_question(question, history or [])
+    passages = retriever.retrieve(standalone, doc_ids=doc_ids)
+    answer = generator.answer(question, passages, history, standalone_question=standalone)
+    return replace(answer, latency_s=time.perf_counter() - started)
 
 
 @dataclass(frozen=True)
