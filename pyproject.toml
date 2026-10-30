@@ -12,6 +12,8 @@ dependencies = [
     "chromadb>=1.0",
     "ollama>=0.4",
     "streamlit>=1.40",
+    "faster-whisper>=1.0",
+    "pyttsx3>=2.90",
 ]
 
 [project.optional-dependencies]

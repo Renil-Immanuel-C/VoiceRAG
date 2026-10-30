@@ -1,5 +1,6 @@
 """VoiceRAG web UI. Run with:  streamlit run app.py"""
 
+import hashlib
 import logging
 
 import ollama
@@ -11,6 +12,8 @@ from voicerag.generation import Answer, Generator, GenerationError
 from voicerag.pdf_reader import NoExtractableTextError, PDFReadError
 from voicerag.pipeline import ask_stream, index_pdf
 from voicerag.retrieval import Retriever
+from voicerag.speech_to_text import Transcriber, TranscriptionError
+from voicerag.text_to_speech import SpeechSynthesisError, synthesize
 from voicerag.uploads import delete_upload, save_upload
 from voicerag.vector_store import VectorStore
 
@@ -34,6 +37,12 @@ def get_store() -> VectorStore:
 def get_embedder() -> OllamaEmbedder:
     s = get_settings()
     return OllamaEmbedder(s.embed_model, s.ollama_host)
+
+
+@st.cache_resource
+def get_transcriber() -> Transcriber:
+    s = get_settings()
+    return Transcriber(s.stt_model, s.stt_device, s.stt_compute_type, s.stt_language)
 
 
 def available_llms(default: str) -> list[str]:
@@ -103,11 +112,39 @@ with st.sidebar:
         help="Passages scoring below this are dropped. 0 = keep all top-k.",
     )
     scope = st.multiselect("Search in", [d.doc_name for d in docs], placeholder="All documents")
+
+    st.divider()
+    st.subheader("Voice")
+    speak = st.toggle("Read answers aloud", value=False)
+    recording = st.audio_input("Ask by voice", disabled=not docs)
+
     if st.button("Clear conversation", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
 
 doc_ids = [d.doc_id for d in docs if d.doc_name in scope] or None
+
+
+def transcribe_new_recording(recording) -> str | None:
+    """Transcribe a recording once. Streamlit re-runs on every click, so remember
+    which audio we already handled (by content hash) to avoid asking twice."""
+    if recording is None:
+        return None
+    data = recording.getvalue()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest == st.session_state.get("last_audio"):
+        return None
+    st.session_state.last_audio = digest
+    try:
+        with st.sidebar, st.spinner("Transcribing… (first use loads the speech model)"):
+            text = get_transcriber().transcribe(data)
+    except TranscriptionError as exc:
+        st.sidebar.error(str(exc))
+        return None
+    if not text:
+        st.sidebar.warning("I couldn't hear any speech. Please try again.")
+        return None
+    return text
 
 
 # ---- chat ---------------------------------------------------------------------------
@@ -141,17 +178,21 @@ if not st.session_state.messages:
 
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
-        st.markdown(msg["content"])
+        st.markdown(("🎙️ " if msg.get("voice") else "") + msg["content"])
         if msg.get("answer"):
             render_sources(msg["answer"])
+        if msg.get("audio"):
+            st.audio(msg["audio"], format="audio/wav")
 
-question = st.chat_input("Ask a question about your documents", disabled=not docs)
+typed = st.chat_input("Ask a question about your documents", disabled=not docs)
+spoken = transcribe_new_recording(recording) if docs else None
+question = typed or spoken
 
 if question:
     history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages]
-    st.session_state.messages.append({"role": "user", "content": question})
+    st.session_state.messages.append({"role": "user", "content": question, "voice": bool(spoken and not typed)})
     with st.chat_message("user"):
-        st.markdown(question)
+        st.markdown(("🎙️ " if spoken and not typed else "") + question)
 
     with st.chat_message("assistant"):
         status = st.status("Working…", expanded=False)
@@ -177,4 +218,14 @@ if question:
             status.update(label="Done", state="complete")
             box.markdown(answer.text)
             render_sources(answer)
-            st.session_state.messages.append({"role": "assistant", "content": answer.text, "answer": answer})
+            audio = None
+            if speak:
+                try:
+                    with st.spinner("Generating speech…"):
+                        audio = synthesize(answer.text, settings.tts_rate)
+                    st.audio(audio, format="audio/wav", autoplay=True)
+                except SpeechSynthesisError as exc:
+                    st.warning(f"Could not read the answer aloud: {exc}")
+            st.session_state.messages.append(
+                {"role": "assistant", "content": answer.text, "answer": answer, "audio": audio}
+            )

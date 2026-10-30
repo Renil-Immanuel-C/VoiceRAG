@@ -5,6 +5,8 @@ chromadb==1.5.9
 ollama==0.6.3
 streamlit==1.66.0
 numpy==2.4.6
+faster-whisper==1.2.1
+pyttsx3==2.99
 
 # Development
 pytest>=8

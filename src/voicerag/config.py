@@ -26,6 +26,13 @@ class Settings:
     data_dir: Path = field(default_factory=lambda: Path("data"))
     max_pdf_mb: int = 50
 
+    # Speech. Whisper runs on CPU by default so the GPU stays free for the LLM.
+    stt_model: str = "small"  # tiny | base | small | medium: bigger = more accurate, slower
+    stt_device: str = "cpu"
+    stt_compute_type: str = "int8"
+    stt_language: str = "en"
+    tts_rate: int = 175  # words per minute
+
     def __post_init__(self) -> None:
         if self.chunk_size <= 0:
             raise ValueError("chunk_size must be positive")
@@ -55,4 +62,9 @@ class Settings:
             top_k=int(_env("TOP_K", str(d.top_k))),
             data_dir=Path(_env("DATA_DIR", str(d.data_dir))),
             max_pdf_mb=int(_env("MAX_PDF_MB", str(d.max_pdf_mb))),
+            stt_model=_env("STT_MODEL", d.stt_model),
+            stt_device=_env("STT_DEVICE", d.stt_device),
+            stt_compute_type=_env("STT_COMPUTE_TYPE", d.stt_compute_type),
+            stt_language=_env("STT_LANGUAGE", d.stt_language),
+            tts_rate=int(_env("TTS_RATE", str(d.tts_rate))),
         )
