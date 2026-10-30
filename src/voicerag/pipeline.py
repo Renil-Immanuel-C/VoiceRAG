@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -35,7 +36,37 @@ def ask(
     standalone = generator.condense_question(question, history or [])
     passages = retriever.retrieve(standalone, doc_ids=doc_ids)
     answer = generator.answer(question, passages, history, standalone_question=standalone)
-    return replace(answer, latency_s=time.perf_counter() - started)
+    return replace(
+        answer,
+        latency_s=time.perf_counter() - started,
+        standalone_question=standalone if standalone != question else "",
+    )
+
+
+def ask_stream(
+    question: str,
+    retriever: Retriever,
+    generator: Generator,
+    history: list[dict] | None = None,
+    doc_ids: list[str] | None = None,
+) -> Iterator[tuple[str, object]]:
+    """Streaming version of ask(). Yields ("status", str), then the
+    generator's ("thinking" | "token", ...) events, and finally ("done", Answer)."""
+    started = time.perf_counter()
+    if history:
+        yield "status", "Understanding your question…"
+    standalone = generator.condense_question(question, history or [])
+    yield "status", "Searching documents…"
+    passages = retriever.retrieve(standalone, doc_ids=doc_ids)
+    yield "status", f"Reading {len(passages)} passages…" if passages else "No relevant passages found"
+    for kind, payload in generator.stream_answer(question, passages, history, standalone):
+        if kind == "done":
+            payload = replace(
+                payload,
+                latency_s=time.perf_counter() - started,
+                standalone_question=standalone if standalone != question else "",
+            )
+        yield kind, payload
 
 
 @dataclass(frozen=True)

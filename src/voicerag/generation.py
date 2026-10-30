@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 import ollama
@@ -124,6 +125,40 @@ class Generator:
         rewritten = rewritten.strip().strip('"')
         return rewritten if rewritten and len(rewritten) < 500 else question
 
+    @staticmethod
+    def _build_messages(
+        question: str, passages: list[RetrievedChunk], history: list[dict] | None
+    ) -> list[dict]:
+        user = f"<context>\n{format_context(passages)}\n</context>\n\nQuestion: {question}"
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        messages += (history or [])[-4:]  # recent turns only; context window is limited
+        messages.append({"role": "user", "content": user})
+        return messages
+
+    @staticmethod
+    def _no_evidence(standalone_question: str, start: float) -> Answer:
+        return Answer(
+            NO_EVIDENCE, [], [], grounded=False,
+            standalone_question=standalone_question, latency_s=time.perf_counter() - start,
+        )
+
+    @staticmethod
+    def _finish(raw: str, passages: list[RetrievedChunk], standalone: str, start: float) -> Answer:
+        """Turn raw model text into an Answer: verify citations, detect refusal."""
+        text, used, invalid = verify_citations(clean_llm_output(raw), len(passages))
+        refused = text.lower().startswith(NOT_FOUND.lower()[:30])
+        if invalid:
+            logger.warning("Model produced invalid citations: %s", invalid)
+        return Answer(
+            text=NOT_FOUND if refused else text,
+            sources=passages,
+            cited=[] if refused else [passages[n - 1] for n in sorted(used)],
+            invalid_citations=invalid,
+            grounded=not refused,
+            standalone_question=standalone,
+            latency_s=time.perf_counter() - start,
+        )
+
     def answer(
         self,
         question: str,
@@ -133,31 +168,42 @@ class Generator:
     ) -> Answer:
         start = time.perf_counter()
         if not passages:  # nothing retrieved: don't let the model improvise
-            return Answer(
-                NO_EVIDENCE, [], [], grounded=False,
-                standalone_question=standalone_question, latency_s=time.perf_counter() - start,
-            )
+            return self._no_evidence(standalone_question, start)
+        raw = self._chat(self._build_messages(question, passages, history))
+        return self._finish(raw, passages, standalone_question, start)
 
-        user = (
-            f"<context>\n{format_context(passages)}\n</context>\n\n"
-            f"Question: {question}"
-        )
-        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-        messages += (history or [])[-4:]  # recent turns only; context window is limited
-        messages.append({"role": "user", "content": user})
+    def stream_answer(
+        self,
+        question: str,
+        passages: list[RetrievedChunk],
+        history: list[dict] | None = None,
+        standalone_question: str = "",
+    ) -> Iterator[tuple[str, object]]:
+        """Like answer(), but yields events as they happen:
 
-        raw = self._chat(messages)
-        text, used, invalid = verify_citations(raw, len(passages))
-        refused = text.lower().startswith(NOT_FOUND.lower()[:30])
-        if invalid:
-            logger.warning("Model produced invalid citations: %s", invalid)
-
-        return Answer(
-            text=NOT_FOUND if refused else text,
-            sources=passages,
-            cited=[] if refused else [passages[n - 1] for n in sorted(used)],
-            invalid_citations=invalid,
-            grounded=not refused,
-            standalone_question=standalone_question,
-            latency_s=time.perf_counter() - start,
-        )
+        ("thinking", "")   the model is reasoning (lets the UI show liveness)
+        ("token", str)     a piece of the visible answer
+        ("done", Answer)   final, citation-verified answer (always last)
+        """
+        start = time.perf_counter()
+        if not passages:
+            yield "done", self._no_evidence(standalone_question, start)
+            return
+        raw = ""
+        try:
+            for part in self._client.chat(
+                model=self.model,
+                messages=self._build_messages(question, passages, history),
+                options={"temperature": self.temperature, "num_ctx": 4096, "num_predict": 2048},
+                stream=True,
+            ):
+                if part.message.thinking:
+                    yield "thinking", ""
+                if part.message.content:
+                    raw += part.message.content
+                    yield "token", part.message.content
+        except ollama.ResponseError as exc:
+            raise GenerationError(f"Ollama error for model '{self.model}': {exc.error}") from exc
+        except Exception as exc:
+            raise GenerationError(f"Cannot reach Ollama: {exc}") from exc
+        yield "done", self._finish(raw, passages, standalone_question, start)

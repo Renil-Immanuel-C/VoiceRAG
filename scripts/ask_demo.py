@@ -28,7 +28,7 @@ def main(questions: list[str]) -> None:
     for q in questions:
         ans = ask(q, retriever, generator, history)
         print(f"Q: {q}")
-        if ans.standalone_question and ans.standalone_question != q:
+        if ans.standalone_question:
             print(f"   (searched as: {ans.standalone_question})")
         print(f"A: {ans.text}")
         print(f"   grounded={ans.grounded}  latency={ans.latency_s:.1f}s  invalid_citations={ans.invalid_citations}")

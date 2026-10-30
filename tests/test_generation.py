@@ -123,7 +123,39 @@ def test_llm_errors_become_generation_error():
         Generator(client=StubLLM(error=ConnectionError("x"))).answer("q", passages())
 
 
-# ---- follow-up rewriting + full ask() ----------------------------------------
+# ---- streaming -----------------------------------------------------------------
+class StreamStub:
+    def __init__(self, parts, error=None):
+        self.parts, self.error = parts, error
+
+    def chat(self, model, messages, options, stream=False):
+        if self.error:
+            raise self.error
+        for thinking, content in self.parts:
+            yield SimpleNamespace(message=SimpleNamespace(thinking=thinking, content=content))
+
+
+def test_stream_yields_thinking_tokens_then_verified_answer():
+    parts = [("hmm", ""), ("more", ""), (None, "Fact "), (None, "[1] and [9].")]
+    events = list(Generator(client=StreamStub(parts)).stream_answer("q", passages()))
+    kinds = [k for k, _ in events]
+    assert kinds == ["thinking", "thinking", "token", "token", "done"]
+    final = events[-1][1]
+    assert final.text == "Fact [1] and ." and final.invalid_citations == [9]
+    assert [c.chunk_id for c in final.cited] == ["c1"]
+
+
+def test_stream_with_no_passages_only_returns_done():
+    events = list(Generator(client=StreamStub([])).stream_answer("q", []))
+    assert [k for k, _ in events] == ["done"] and events[0][1].text == NO_EVIDENCE
+
+
+def test_stream_errors_become_generation_error():
+    with pytest.raises(GenerationError):
+        list(Generator(client=StreamStub([], error=ConnectionError("x"))).stream_answer("q", passages()))
+
+
+# ---- follow-up rewriting + full ask()----------------------------------------
 def test_no_history_means_no_rewrite_call():
     llm = StubLLM()
     assert Generator(client=llm).condense_question("What is X?", []) == "What is X?"
