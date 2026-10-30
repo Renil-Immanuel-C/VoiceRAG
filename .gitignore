@@ -1,0 +1,22 @@
+# Environments and secrets
+.venv/
+venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local data: vector DB, uploads, generated artifacts
+data/uploads/*
+data/chroma/*
+!data/uploads/.gitkeep
+!data/chroma/.gitkeep
+chunks.json
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db

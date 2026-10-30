@@ -1,0 +1,13 @@
+# Runtime dependencies, pinned to the versions this project was developed with.
+# Install with:  pip install -r requirements.txt
+pymupdf==1.28.2
+chromadb==1.5.9
+ollama==0.6.3
+streamlit==1.66.0
+numpy==2.4.6
+
+# Development
+pytest>=8
+
+# The voicerag package itself (editable, so edits in src/ take effect immediately)
+-e .
