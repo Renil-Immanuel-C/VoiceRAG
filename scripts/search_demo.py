@@ -24,7 +24,7 @@ def main(pdf: str, questions: list[str]) -> None:
     print(f"{result.doc_name}: {state} ({time.perf_counter() - t:.1f}s)")
     print(f"Store now holds {store.count()} chunks across {len(store.list_documents())} document(s)\n")
 
-    retriever = Retriever(embedder, store, cfg.top_k)
+    retriever = Retriever(embedder, store, cfg.top_k, cfg.min_score)
     for q in questions:
         t = time.perf_counter()
         results = retriever.retrieve(q)

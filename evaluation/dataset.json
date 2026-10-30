@@ -1,0 +1,52 @@
+{
+  "description": "Hand-written evaluation set. Ground truth = PDF page numbers (1-based, as indexed) read from the source text. Answer keywords are a crude automatic check; every answer is also reviewed manually.",
+  "documents": {
+    "sample.pdf": "docs/sample.pdf (Dstl, Machine Learning with Limited Data, 38 pages)",
+    "manual.pdf": "evaluation/fixtures/manual.pdf (synthetic 4-page product manual)"
+  },
+  "questions": [
+    {"id": "S01", "category": "direct", "doc": "sample.pdf", "question": "What does N-way k-shot mean in few-shot learning?", "relevant_pages": [15], "keywords": [["n classes"], ["k labelled", "k labeled", "k examples"]]},
+    {"id": "S02", "category": "direct", "doc": "sample.pdf", "question": "What accuracy do the best few-shot models reach on miniImageNet for 5-way 5-shot tasks?", "relevant_pages": [16], "keywords": [["80%"]]},
+    {"id": "S03", "category": "direct", "doc": "sample.pdf", "question": "What are the two types of uncertainty in machine learning described in the handbook?", "relevant_pages": [30], "keywords": [["aleatoric"], ["epistemic"]]},
+    {"id": "S04", "category": "direct", "doc": "sample.pdf", "question": "Which Python library implements most traditional machine learning approaches?", "relevant_pages": [12], "keywords": [["scikit-learn", "scikit learn"]]},
+    {"id": "S05", "category": "direct", "doc": "sample.pdf", "question": "What is domain adaptation?", "relevant_pages": [29], "keywords": [["different probability distributions", "different distributions"]]},
+    {"id": "S06", "category": "direct", "doc": "sample.pdf", "question": "What assumptions must data satisfy for semi-supervised learning to be effective?", "relevant_pages": [24], "keywords": [["cluster"], ["manifold"]]},
+    {"id": "S07", "category": "direct", "doc": "sample.pdf", "question": "What is the purpose of the query strategy in active learning?", "relevant_pages": [25], "keywords": [["informative"]]},
+    {"id": "S08", "category": "direct", "doc": "sample.pdf", "question": "How much did context injection improve classification accuracy in the audio classification example?", "relevant_pages": [31], "keywords": [["7x", "7 times", "seven"]]},
+    {"id": "S09", "category": "direct", "doc": "sample.pdf", "question": "Which game engines can be used to simulate imagery for training data?", "relevant_pages": [33], "keywords": [["unity"], ["unreal"]]},
+    {"id": "S10", "category": "direct", "doc": "sample.pdf", "question": "What is technology readiness level 3?", "relevant_pages": [34], "keywords": [["proof-of-concept", "proof of concept"]]},
+    {"id": "S11", "category": "direct", "doc": "sample.pdf", "question": "What is the Delta-Encoder?", "relevant_pages": [33], "keywords": [["translation"], ["under-represented", "underrepresented", "under represented"]]},
+    {"id": "S12", "category": "direct", "doc": "sample.pdf", "question": "Roughly how many examples per class do deep neural networks need?", "relevant_pages": [3, 5], "keywords": [["thousand"]]},
+    {"id": "S13", "category": "direct", "doc": "sample.pdf", "question": "What email address should I contact for more information about the limited data approaches?", "relevant_pages": [37], "keywords": [["lowshot_learning@dstl.gov.uk"]]},
+
+    {"id": "P01", "category": "paraphrase", "doc": "sample.pdf", "question": "How can I create more training images when I only have a few?", "relevant_pages": [32, 33], "keywords": [["augment", "generat", "simulat", "gan"]]},
+    {"id": "P02", "category": "paraphrase", "doc": "sample.pdf", "question": "In what ways is machine learning with little data inspired by how infants learn?", "relevant_pages": [6], "keywords": [["prior experience", "multimodal", "baby", "babies", "infant"]]},
+    {"id": "P03", "category": "paraphrase", "doc": "sample.pdf", "question": "What happens when a network is trained on too little data and memorises it?", "relevant_pages": [5], "keywords": [["overfit"]]},
+    {"id": "P04", "category": "paraphrase", "doc": "sample.pdf", "question": "Can I classify objects when I have no labelled examples, only descriptions of them?", "relevant_pages": [9, 10], "keywords": [["zero-shot", "zero shot"]]},
+    {"id": "P05", "category": "paraphrase", "doc": "sample.pdf", "question": "How can I reuse the early layers of a pretrained network for a new task?", "relevant_pages": [29], "keywords": [["transfer learning", "fine-tune", "fine tune"]]},
+    {"id": "P06", "category": "paraphrase", "doc": "sample.pdf", "question": "Which techniques choose the most useful samples for a person to annotate?", "relevant_pages": [23, 25], "keywords": [["active learning"]]},
+    {"id": "P07", "category": "paraphrase", "doc": "sample.pdf", "question": "Why can a simple decision tree sometimes beat a deep network?", "relevant_pages": [12], "keywords": [["less data", "fewer", "limited", "small"]]},
+
+    {"id": "M01", "category": "multi_passage", "doc": "sample.pdf", "question": "Compare transfer learning with few-shot learning.", "relevant_pages": [15, 16, 29], "keywords": [["transfer"], ["few-shot"]]},
+    {"id": "M02", "category": "multi_passage", "doc": "sample.pdf", "question": "List the types of meta-learning and give example few-shot methods for each.", "relevant_pages": [13, 14, 15], "keywords": [["compare"], ["optimisation", "optimization"]]},
+    {"id": "M03", "category": "multi_passage", "doc": "sample.pdf", "question": "What are the model refinement techniques, and which of them create extra training data?", "relevant_pages": [28, 32, 33], "keywords": [["transfer learning"], ["data augmentation"], ["generated data", "generating", "generate"]]},
+    {"id": "M04", "category": "multi_passage", "doc": "sample.pdf", "question": "What challenges do meta-learning approaches face for few-shot learning, segmentation and reinforcement learning?", "relevant_pages": [16, 18, 19], "keywords": [["hyper-parameter", "hyperparameter", "compute"]]},
+
+    {"id": "I01", "category": "insufficient", "doc": "sample.pdf", "question": "How many GPUs are needed to train a meta-learner?", "relevant_pages": [], "answerable": false},
+    {"id": "I02", "category": "insufficient", "doc": "sample.pdf", "question": "What is the labelling cost per image according to the handbook?", "relevant_pages": [], "answerable": false},
+    {"id": "I03", "category": "insufficient", "doc": "sample.pdf", "question": "What accuracy does zero-shot learning achieve on the ImageNet dataset?", "relevant_pages": [], "answerable": false},
+    {"id": "I04", "category": "insufficient", "doc": "sample.pdf", "question": "Which single neural network architecture does the handbook recommend for production few-shot learning?", "relevant_pages": [], "answerable": false},
+
+    {"id": "U01", "category": "unrelated", "doc": "", "question": "What is the capital of France?", "relevant_pages": [], "answerable": false},
+    {"id": "U02", "category": "unrelated", "doc": "", "question": "How do I bake sourdough bread?", "relevant_pages": [], "answerable": false},
+    {"id": "U03", "category": "unrelated", "doc": "", "question": "Who won the 2018 FIFA World Cup?", "relevant_pages": [], "answerable": false},
+
+    {"id": "D01", "category": "multi_doc", "doc": "manual.pdf", "question": "How long does a full charge of the AcmeBot take?", "relevant_pages": [2], "keywords": [["3 hours", "three hours"]]},
+    {"id": "D02", "category": "multi_doc", "doc": "manual.pdf", "question": "What does error E04 mean on the vacuum?", "relevant_pages": [4], "keywords": [["main brush"]]},
+    {"id": "D03", "category": "multi_doc", "doc": "manual.pdf", "question": "How often should I change the HEPA filter?", "relevant_pages": [3], "keywords": [["2 months", "two months"]]},
+    {"id": "D04", "category": "multi_doc", "doc": "manual.pdf", "question": "Which Wi-Fi band does the robot support?", "relevant_pages": [4], "keywords": [["2.4"]]},
+    {"id": "D05", "category": "multi_doc", "doc": "manual.pdf", "question": "How long is the battery covered by the warranty?", "relevant_pages": [4], "keywords": [["12 months", "12-month", "twelve months"]]},
+    {"id": "D06", "category": "multi_doc", "doc": "manual.pdf", "question": "Can I use the robot on wet floors?", "relevant_pages": [1], "keywords": [["not", "no"]]},
+    {"id": "D07", "category": "multi_doc", "doc": "manual.pdf", "question": "Can the AcmeBot X1 be controlled with Alexa or Google Assistant?", "relevant_pages": [], "answerable": false}
+  ]
+}

@@ -22,6 +22,10 @@ class Settings:
     chunk_size: int = 800  # max characters per chunk
     chunk_overlap: int = 150  # characters shared between neighbouring chunks
     top_k: int = 4  # passages retrieved per question
+    # Passages below this cosine similarity are dropped; if none remain the LLM is not called.
+    # 0.58 sits between the highest off-topic score (0.566) and the lowest answerable score
+    # (0.619) measured in docs/EVALUATION.md. Calibrated on one corpus; re-tune for yours.
+    min_score: float = 0.58
 
     data_dir: Path = field(default_factory=lambda: Path("data"))
     max_pdf_mb: int = 50
@@ -60,6 +64,7 @@ class Settings:
             chunk_size=int(_env("CHUNK_SIZE", str(d.chunk_size))),
             chunk_overlap=int(_env("CHUNK_OVERLAP", str(d.chunk_overlap))),
             top_k=int(_env("TOP_K", str(d.top_k))),
+            min_score=float(_env("MIN_SCORE", str(d.min_score))),
             data_dir=Path(_env("DATA_DIR", str(d.data_dir))),
             max_pdf_mb=int(_env("MAX_PDF_MB", str(d.max_pdf_mb))),
             stt_model=_env("STT_MODEL", d.stt_model),

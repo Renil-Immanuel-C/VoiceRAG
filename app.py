@@ -108,8 +108,9 @@ with st.sidebar:
     model = st.selectbox("Answer model", models, index=models.index(settings.llm_model))
     top_k = st.slider("Passages to retrieve (top-k)", 1, 10, settings.top_k)
     min_score = st.slider(
-        "Min. similarity", 0.0, 1.0, 0.0, 0.01,
-        help="Passages scoring below this are dropped. 0 = keep all top-k.",
+        "Min. similarity", 0.0, 1.0, settings.min_score, 0.01,
+        help="Passages scoring below this are dropped; if none remain, no answer is generated. "
+        "Default calibrated on one test corpus (see docs/EVALUATION.md). 0 = keep all top-k.",
     )
     scope = st.multiselect("Search in", [d.doc_name for d in docs], placeholder="All documents")
 

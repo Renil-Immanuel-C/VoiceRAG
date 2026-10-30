@@ -35,6 +35,11 @@ def test_upsert_does_not_duplicate(store):
     assert store.count() == 1
 
 
+def test_all_chunks_returns_everything(store):
+    add(store, [chunk("A", 1, 0, "cats"), chunk("B", 2, 0, "dogs")])
+    assert {(h.metadata["doc_id"], h.text) for h in store.all_chunks()} == {("A", "cats"), ("B", "dogs")}
+
+
 def test_has_and_delete_document(store):
     add(store, [chunk("A", 1, 0, "cats"), chunk("A", 1, 1, "dogs"), chunk("B", 1, 0, "birds")])
     assert store.has_document("A") and not store.has_document("Z")

@@ -20,6 +20,11 @@ NO_EVIDENCE = (
     "Try rephrasing, or upload a document that covers this topic."
 )
 
+NO_ANSWER = (
+    "The model did not return an answer (it may have run out of output budget while reasoning). "
+    "Please try again or choose another model."
+)
+
 SYSTEM_PROMPT = f"""You answer questions about technical documents using ONLY the numbered context passages provided.
 
 Rules:
@@ -145,7 +150,14 @@ class Generator:
     @staticmethod
     def _finish(raw: str, passages: list[RetrievedChunk], standalone: str, start: float) -> Answer:
         """Turn raw model text into an Answer: verify citations, detect refusal."""
-        text, used, invalid = verify_citations(clean_llm_output(raw), len(passages))
+        cleaned = clean_llm_output(raw)
+        if not cleaned:  # e.g. a thinking model spent its whole output budget reasoning
+            logger.warning("Model returned an empty answer")
+            return Answer(
+                NO_ANSWER, passages, [], grounded=False,
+                standalone_question=standalone, latency_s=time.perf_counter() - start,
+            )
+        text, used, invalid = verify_citations(cleaned, len(passages))
         refused = text.lower().startswith(NOT_FOUND.lower()[:30])
         if invalid:
             logger.warning("Model produced invalid citations: %s", invalid)

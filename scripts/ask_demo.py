@@ -20,7 +20,7 @@ def main(questions: list[str]) -> None:
     store = VectorStore(cfg.chroma_dir)
     if store.count() == 0:
         sys.exit("Nothing indexed yet. Run scripts/search_demo.py first.")
-    retriever = Retriever(OllamaEmbedder(cfg.embed_model, cfg.ollama_host), store, cfg.top_k)
+    retriever = Retriever(OllamaEmbedder(cfg.embed_model, cfg.ollama_host), store, cfg.top_k, cfg.min_score)
     generator = Generator(cfg.llm_model, cfg.ollama_host)
     print(f"Model: {cfg.llm_model}\n")
 

@@ -72,6 +72,11 @@ class VectorStore:
             self._col.delete(ids=ids)
         return len(ids)
 
+    def all_chunks(self) -> list[Hit]:
+        """Every stored chunk (distance 0). Used by keyword search and evaluation."""
+        res = self._col.get(include=["documents", "metadatas"])
+        return [Hit(i, d, m, 0.0) for i, d, m in zip(res["ids"], res["documents"], res["metadatas"])]
+
     def list_documents(self) -> list[DocumentInfo]:
         metas = self._col.get(include=["metadatas"])["metadatas"] or []
         docs: dict[str, list] = {}

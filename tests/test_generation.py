@@ -7,6 +7,7 @@ import pytest
 from fakes import FakeEmbedder
 from voicerag.chunking import Chunk
 from voicerag.generation import (
+    NO_ANSWER,
     NO_EVIDENCE,
     NOT_FOUND,
     GenerationError,
@@ -90,6 +91,17 @@ def test_no_passages_skips_llm_entirely():
 def test_invalid_citation_reported_on_answer():
     ans = Generator(client=StubLLM("Fact [1] and fake [5].")).answer("q", passages())
     assert ans.invalid_citations == [5] and "[5]" not in ans.text
+
+
+def test_empty_model_output_is_reported_not_shown_as_a_blank_answer():
+    for blank in ("", "   \n", "only reasoning...\n</think>\n"):
+        ans = Generator(client=StubLLM(blank)).answer("q", passages())
+        assert ans.text == NO_ANSWER and not ans.grounded and ans.cited == [] and ans.sources == passages()
+
+
+def test_empty_streamed_output_is_reported():
+    events = list(Generator(client=StreamStub([("thinking...", "")])).stream_answer("q", passages()))
+    assert events[-1][1].text == NO_ANSWER and not events[-1][1].grounded
 
 
 def test_prompt_contains_rules_context_and_question():
