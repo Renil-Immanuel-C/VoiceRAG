@@ -1,12 +1,13 @@
 """VoiceRAG web UI. Run with:  streamlit run app.py"""
 
 import logging
+from pathlib import Path
 
 import ollama
 import streamlit as st
 
 from voicerag.config import Settings
-from voicerag.display import answer_markdown, escape_markdown, match_strength, plural, shorten_middle
+from voicerag.display import answer_markdown, escape_markdown, match_color, match_strength, plural, shorten_middle
 from voicerag.embeddings import EmbeddingError, OllamaEmbedder
 from voicerag.generation import Answer, Generator, GenerationError
 from voicerag.pdf_reader import NoExtractableTextError, PDFReadError
@@ -21,25 +22,10 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 st.set_page_config(page_title="VoiceRAG", page_icon=":material/graphic_eq:", layout="centered")  # ~730 px column: comfortable line length
 
-# Pressable controls answer instantly: a subtle scale on press with a strong ease-out.
-# Scoped to elements that have a key= (Streamlit adds an st-key-* class), no private selectors.
-st.html(
-    """
-<style>
-[class*="st-key-"] button { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
-[class*="st-key-"] button:active { transform: scale(0.97); }
-/* Questions get a soft tint so they are easy to tell apart from answers. */
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
-  background: var(--st-secondary-background-color, rgba(128,128,128,0.08));
-  border-radius: 12px;
-}
-@media (prefers-reduced-motion: reduce) {
-  [class*="st-key-"] button { transition: none; }
-  [class*="st-key-"] button:active { transform: none; }
-}
-</style>
-"""
-)
+# Visual layer (gradients, hover/focus states, state animations) lives in ui/theme.css;
+# colours and fonts come from .streamlit/config.toml.
+_BRAND = '<div class="vr-brand"><span class="vr-ico" aria-hidden="true">graphic_eq</span><span class="vr-name">VoiceRAG</span></div>'
+st.html(f"<style>{(Path(__file__).parent / 'ui' / 'theme.css').read_text(encoding='utf-8')}</style>")
 
 SUGGESTIONS = [
     "What is this document about?",
@@ -116,7 +102,7 @@ def handle_uploads(files) -> None:
 
 
 with st.sidebar:
-    st.header("VoiceRAG", icon=":material/graphic_eq:")
+    st.html(_BRAND)
     st.caption("Private document Q&A. Everything runs on this computer.")
 
     st.subheader("Documents")
@@ -128,7 +114,7 @@ with st.sidebar:
         st.caption("No documents yet.")
     for d in docs:
         short = shorten_middle(d.doc_name, 22)  # fits the sidebar on one line
-        with st.container(border=True):
+        with st.container(border=True, key=f"doc-{d.doc_id}"):
             st.markdown(f"**{escape_markdown(short)}**", help=d.doc_name if short != d.doc_name else None)
             st.caption(f":green[:material/check_circle:] Ready · {plural(d.chunk_count, 'passage')}")
             with st.popover("Remove", icon=":material/delete:", type="tertiary", width="stretch"):
@@ -175,7 +161,10 @@ def render_sources(answer: Answer) -> None:
         st.caption(":material/link: Sources")
         for p in answer.cited:
             n = answer.sources.index(p) + 1
-            label = f"[{n}] {escape_markdown(shorten_middle(p.doc_name, 28))} · page {p.page} · {match_strength(p.score)} {p.score:.2f}"
+            label = (
+                f"[{n}] {escape_markdown(shorten_middle(p.doc_name, 28))} · `page {p.page}` · "
+                f":{match_color(p.score)}[{match_strength(p.score)}] `{p.score:.2f}`"
+            )
             with st.expander(label, icon=":material/description:"):
                 st.caption(f"Similarity {p.score:.2f} · from {escape_markdown(p.doc_name)}")
                 st.markdown(escape_markdown(p.text))

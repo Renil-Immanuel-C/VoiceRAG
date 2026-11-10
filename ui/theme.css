@@ -1,0 +1,118 @@
+/* VoiceRAG visual layer. Colours, fonts and radii come from .streamlit/config.toml (native theme);
+   this file adds what the theme cannot: gradients, hover/press/focus states and a few state animations.
+   Rules: animate only transform/opacity, nothing runs while idle, everything stops under reduced motion.
+   Tints use currentColor so they work in both the light and dark theme. */
+
+:root {
+  --vr-violet: light-dark(#7C3AED, #A78BFA);   /* darker on light backgrounds for contrast */
+  --vr-indigo: #818CF8;
+  --vr-blue: light-dark(#2563EB, #60A5FA);
+  --vr-grad: linear-gradient(135deg, #6D28D9, #4F46E5);        /* white text on both stops is >= 6:1 */
+  --vr-grad-hover: linear-gradient(135deg, #7C3AED, #5B6CF0);
+  --vr-edge: color-mix(in srgb, var(--vr-violet) 55%, transparent);
+  --vr-glow: 0 6px 20px -6px color-mix(in srgb, #7C3AED 65%, transparent);
+  --vr-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ---- buttons: lift on hover, press down, gradient on primary ------------------------------ */
+[data-testid^="stBaseButton-"]:not([data-testid="stBaseButton-headerNoPadding"]),
+[data-testid="stPopoverButton"] {
+  transition: transform 160ms var(--vr-ease), box-shadow 200ms var(--vr-ease), border-color 160ms, background 160ms;
+}
+[data-testid^="stBaseButton-"]:not([data-testid="stBaseButton-headerNoPadding"]):not(:disabled):hover,
+[data-testid="stPopoverButton"]:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--vr-glow);
+  border-color: var(--vr-edge);
+}
+[data-testid^="stBaseButton-"]:not(:disabled):active,
+[data-testid="stPopoverButton"]:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+}
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"] {
+  background: var(--vr-grad);
+  border-color: transparent;
+  color: #fff;
+}
+[data-testid="stBaseButton-primary"]:not(:disabled):hover { background: var(--vr-grad-hover); }
+
+/* ---- keyboard focus is always visible --------------------------------------------------------- */
+:is(button, summary, a, input, textarea, [role="button"], [role="switch"]):focus-visible {
+  outline: 2px solid var(--vr-violet);
+  outline-offset: 2px;
+}
+
+/* the chat box shows its own focus ring on the whole input (see below), so no second ring on the textarea */
+[data-testid="stChatInputTextArea"]:focus-visible { outline: none; }
+
+/* ---- sidebar brand ------------------------------------------------------------------------------ */
+.vr-brand { display: flex; align-items: center; gap: 0.6rem; padding-top: 0.25rem; }
+.vr-brand .vr-ico { font-family: "Material Symbols Rounded"; font-size: 28px; line-height: 1; color: var(--vr-violet);
+  font-feature-settings: "liga"; font-weight: 400; }
+.vr-brand .vr-name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em;
+  background: linear-gradient(120deg, var(--vr-violet), var(--vr-blue)); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+
+/* ---- document cards ----------------------------------------------------------------------------- */
+[class*="st-key-doc-"] {
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  transition: border-color 160ms var(--vr-ease), transform 160ms var(--vr-ease);
+}
+[class*="st-key-doc-"]:hover { border-color: var(--vr-edge) !important; }
+[data-testid="stFileUploaderDropzone"] { transition: border-color 160ms var(--vr-ease), background 160ms; }
+[data-testid="stFileUploaderDropzone"]:hover,
+[data-testid="stFileUploaderDropzone"]:focus-within {
+  border-color: var(--vr-edge);
+  background: color-mix(in srgb, var(--vr-violet) 9%, transparent);
+}
+
+/* ---- chat ----------------------------------------------------------------------------------------- */
+[data-testid="stChatMessage"] { animation: vr-enter 240ms var(--vr-ease) both; border-radius: 14px; }
+@keyframes vr-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* questions: tinted card; answers: plain with a violet accent edge */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"][aria-label*="from user"]) {
+  background: color-mix(in srgb, var(--vr-violet) 10%, transparent);
+}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"][aria-label*="from assistant"]) {
+  border-left: 2px solid color-mix(in srgb, var(--vr-violet) 45%, transparent);
+}
+/* the answer's avatar breathes only while an answer is being produced (the stop button exists only then) */
+[data-testid="stApp"]:has([data-testid="stChatInputStopButton"])
+  [data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"][aria-label*="from assistant"]):last-of-type
+  [data-testid="stChatMessageAvatarCustom"] {
+  animation: vr-breathe 1.6s ease-in-out infinite;
+}
+@keyframes vr-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.75; } }
+
+/* ---- citations and source cards ------------------------------------------------------------------ */
+[data-testid="stExpander"] details {
+  transition: border-color 160ms var(--vr-ease), background 160ms var(--vr-ease);
+}
+[data-testid="stExpander"] details:hover {
+  border-color: var(--vr-edge);
+  background: color-mix(in srgb, var(--vr-violet) 6%, transparent);
+}
+[data-testid="stExpander"] details[open] > :not(summary) { animation: vr-fade 200ms var(--vr-ease) both; }
+@keyframes vr-fade { from { opacity: 0; } to { opacity: 1; } }
+/* page numbers and similarity scores are code spans: keep them compact */
+[data-testid="stExpander"] summary code, [data-testid="stCaptionContainer"] code {
+  font-size: 0.78rem; padding: 0.05rem 0.35rem; border-radius: 6px;
+}
+
+/* ---- microphone: a soft ring pulses while recording (Cancel is visible only then) ------------------ */
+[data-testid="stChatInput"] { position: relative; border-radius: 14px; transition: box-shadow 200ms var(--vr-ease); }
+[data-testid="stChatInput"]:focus-within { box-shadow: 0 0 0 1px var(--vr-edge); }
+[data-testid="stChatInput"]:has([data-testid="stChatInputCancelButton"])::after {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+  border: 2px solid #FB7185; animation: vr-ring 1.4s ease-out infinite;
+}
+@keyframes vr-ring { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.035, 1.25); opacity: 0; } }
+
+/* ---- reduced motion: no movement, no loops ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-testid^="stBaseButton-"]:hover, [data-testid^="stBaseButton-"]:active,
+  [data-testid="stPopoverButton"]:hover, [data-testid="stPopoverButton"]:active { transform: none; }
+}

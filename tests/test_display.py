@@ -47,3 +47,9 @@ def test_match_strength_bands():
     assert match_strength(0.74) == "Strong match"
     assert match_strength(0.62) == "Good match"
     assert match_strength(0.50) == "Weak match"
+
+
+def test_match_color_follows_strength():
+    from voicerag.display import match_color
+
+    assert [match_color(s) for s in (0.8, 0.65, 0.5)] == ["green", "violet", "orange"]

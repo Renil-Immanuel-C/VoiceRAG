@@ -41,6 +41,11 @@ def answer_markdown(text: str) -> str:
     return _CITATION.sub(r":blue-badge[\1]", text.replace("$", r"\$"))
 
 
+def match_color(score: float) -> str:
+    """Streamlit text colour name that goes with match_strength (green / violet / orange)."""
+    return "green" if score >= 0.70 else "violet" if score >= 0.60 else "orange"
+
+
 def match_strength(score: float) -> str:
     """Plain-language reading of a cosine similarity. Bands follow the calibration in docs/EVALUATION.md
     (off-topic questions scored <= 0.57, answerable ones >= 0.62, typical relevant 0.70-0.74)."""

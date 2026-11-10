@@ -1,54 +1,91 @@
-# VoiceRAG theme: indigo accent, neutral surfaces, light + dark (user can toggle in Settings).
-# System fonts on purpose: a local-first app should not call out to a font CDN.
+# VoiceRAG theme: violet/indigo AI workspace, light + dark (the user can switch in Settings).
+# Fonts are self-hosted in static/fonts (see SOURCE.txt there): no font CDN, local-first.
+#   Space Grotesk = headings, Inter = interface text, JetBrains Mono = code and technical metadata.
 
 [theme]
-font = "sans-serif"
+font = "Inter"
+headingFont = "Space Grotesk"
+codeFont = "JetBrains Mono"
 codeFontSize = "0.85rem"
-baseRadius = "8px"
-buttonRadius = "8px"
+baseRadius = "10px"
+buttonRadius = "10px"
 showWidgetBorder = true
 showSidebarBorder = true
 linkUnderline = false
-headingFontWeights = [650, 650, 600, 600, 600, 600]
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-400.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-500.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-latin-600.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "Space Grotesk"
+url = "app/static/fonts/space-grotesk-latin-500.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "Space Grotesk"
+url = "app/static/fonts/space-grotesk-latin-600.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "Space Grotesk"
+url = "app/static/fonts/space-grotesk-latin-700.woff2"
+weight = 700
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/fonts/jetbrains-mono-latin-400.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/fonts/jetbrains-mono-latin-500.woff2"
+weight = 500
 
 [theme.light]
-primaryColor = "#4F46E5"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F5F6F8"
-textColor = "#1B1F2A"
-borderColor = "#E3E6EC"
-linkColor = "#4338CA"
-codeBackgroundColor = "#F1F2F5"
-grayColor = "#6B7280"
+primaryColor = "#6D45E0"
+backgroundColor = "#FAF9FF"
+secondaryBackgroundColor = "#F1EEFB"
+textColor = "#1E1B2E"
+borderColor = "#E2DEF0"
+linkColor = "#5B3FD0"
+codeBackgroundColor = "#EFEBFA"
+grayColor = "#6B6580"
 
 [theme.dark]
-primaryColor = "#4F46E5"
-backgroundColor = "#0D1117"
-secondaryBackgroundColor = "#151A23"
-textColor = "#E6E9EF"
-borderColor = "#262C38"
+primaryColor = "#A78BFA"
+backgroundColor = "#0B0A12"
+secondaryBackgroundColor = "#191627"
+textColor = "#F5F3FF"
+borderColor = "#2D2842"
 linkColor = "#A5B4FC"
-codeBackgroundColor = "#1B212C"
-grayColor = "#9AA3B2"
+codeBackgroundColor = "#211C32"
+grayColor = "#A6A0B8"
 
 [theme.light.sidebar]
-backgroundColor = "#F6F7F9"
-secondaryBackgroundColor = "#EBEDF1"
-textColor = "#1B1F2A"
-borderColor = "#E3E6EC"
-primaryColor = "#4F46E5"
-linkColor = "#4338CA"
+backgroundColor = "#F3F0FC"
+secondaryBackgroundColor = "#E9E4F8"
+textColor = "#1E1B2E"
+borderColor = "#E2DEF0"
+primaryColor = "#6D45E0"
+linkColor = "#5B3FD0"
 
 [theme.dark.sidebar]
-backgroundColor = "#090C11"
-secondaryBackgroundColor = "#151A23"
-textColor = "#E6E9EF"
-borderColor = "#262C38"
-primaryColor = "#4F46E5"
+backgroundColor = "#12101D"
+secondaryBackgroundColor = "#211C32"
+textColor = "#F5F3FF"
+borderColor = "#2D2842"
+primaryColor = "#A78BFA"
 linkColor = "#A5B4FC"
 
 [server]
 maxUploadSize = 50
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
