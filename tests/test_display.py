@@ -1,0 +1,34 @@
+from voicerag.display import answer_markdown, escape_markdown, plural, shorten_middle
+
+
+def test_short_names_untouched():
+    assert shorten_middle("report.pdf", 30) == "report.pdf"
+
+
+def test_long_name_keeps_extension_and_respects_limit():
+    name = "a_very_long_report_name_for_the_annual_review_2024_final_v3.pdf"
+    out = shorten_middle(name, 30)
+    assert len(out) <= 30 and out.endswith(".pdf") and out.startswith("a_very") and "…" in out
+
+
+def test_worst_case_names():
+    assert len(shorten_middle("x" * 300 + ".pdf", 30)) <= 30
+    assert len(shorten_middle("日本語の非常に長い文書名" * 10 + ".pdf", 30)) <= 30
+    assert shorten_middle("noextension" * 10, 20).count("…") == 1
+    assert shorten_middle(".pdf" * 20, 12)  # never empty or raising
+
+
+def test_escape_markdown_makes_text_literal():
+    assert escape_markdown("cost is $5 to $10 and *bold* #1 [x](y)") == (
+        r"cost is \$5 to \$10 and \*bold\* \#1 \[x\](y)"
+    )
+    assert escape_markdown("plain words.") == "plain words."
+
+
+def test_answer_markdown_only_neutralises_dollars():
+    assert answer_markdown("**Bold** costs $5") == r"**Bold** costs \$5"
+
+
+def test_plural():
+    assert plural(1, "document") == "1 document" and plural(0, "document") == "0 documents"
+    assert plural(2, "chunk") == "2 chunks"

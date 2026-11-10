@@ -1,9 +1,57 @@
+# VoiceRAG theme: indigo accent, neutral surfaces, light + dark (user can toggle in Settings).
+# System fonts on purpose: a local-first app should not call out to a font CDN.
+
 [theme]
-primaryColor = "#4f46e5"
-font = "sans serif"
+font = "sans-serif"
+codeFontSize = "0.85rem"
+baseRadius = "8px"
+buttonRadius = "8px"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+headingFontWeights = [650, 650, 600, 600, 600, 600]
+
+[theme.light]
+primaryColor = "#4F46E5"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6F8"
+textColor = "#1B1F2A"
+borderColor = "#E3E6EC"
+linkColor = "#4338CA"
+codeBackgroundColor = "#F1F2F5"
+grayColor = "#6B7280"
+
+[theme.dark]
+primaryColor = "#4F46E5"
+backgroundColor = "#0D1117"
+secondaryBackgroundColor = "#151A23"
+textColor = "#E6E9EF"
+borderColor = "#262C38"
+linkColor = "#A5B4FC"
+codeBackgroundColor = "#1B212C"
+grayColor = "#9AA3B2"
+
+[theme.light.sidebar]
+backgroundColor = "#F6F7F9"
+secondaryBackgroundColor = "#EBEDF1"
+textColor = "#1B1F2A"
+borderColor = "#E3E6EC"
+primaryColor = "#4F46E5"
+linkColor = "#4338CA"
+
+[theme.dark.sidebar]
+backgroundColor = "#090C11"
+secondaryBackgroundColor = "#151A23"
+textColor = "#E6E9EF"
+borderColor = "#262C38"
+primaryColor = "#4F46E5"
+linkColor = "#A5B4FC"
 
 [server]
 maxUploadSize = 50
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"  # hides the "Deploy" button; this app runs locally
