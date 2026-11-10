@@ -30,9 +30,25 @@ def escape_markdown(text: str) -> str:
     return _MD_SPECIAL.sub(r"\\\1", text)
 
 
+_CITATION = re.compile(r"\[(\d+)\](?!\()")  # [1], but not a Markdown link like [1](url)
+
+
 def answer_markdown(text: str) -> str:
-    """Model answers keep their Markdown (lists, bold), but a stray $ must not start LaTeX."""
-    return text.replace("$", r"\$")
+    """Model answers keep their Markdown (lists, bold), but a stray $ must not start LaTeX.
+
+    Citation markers like [1] are shown as small badges. Display only: the stored answer text is unchanged.
+    """
+    return _CITATION.sub(r":blue-badge[\1]", text.replace("$", r"\$"))
+
+
+def match_strength(score: float) -> str:
+    """Plain-language reading of a cosine similarity. Bands follow the calibration in docs/EVALUATION.md
+    (off-topic questions scored <= 0.57, answerable ones >= 0.62, typical relevant 0.70-0.74)."""
+    if score >= 0.70:
+        return "Strong match"
+    if score >= 0.60:
+        return "Good match"
+    return "Weak match"
 
 
 def plural(n: int, word: str) -> str:

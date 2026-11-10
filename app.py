@@ -6,7 +6,7 @@ import ollama
 import streamlit as st
 
 from voicerag.config import Settings
-from voicerag.display import answer_markdown, escape_markdown, plural, shorten_middle
+from voicerag.display import answer_markdown, escape_markdown, match_strength, plural, shorten_middle
 from voicerag.embeddings import EmbeddingError, OllamaEmbedder
 from voicerag.generation import Answer, Generator, GenerationError
 from voicerag.pdf_reader import NoExtractableTextError, PDFReadError
@@ -19,7 +19,7 @@ from voicerag.vector_store import VectorStore
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-st.set_page_config(page_title="VoiceRAG", page_icon=":material/graphic_eq:", layout="wide")
+st.set_page_config(page_title="VoiceRAG", page_icon=":material/graphic_eq:", layout="centered")  # ~730 px column: comfortable line length
 
 # Pressable controls answer instantly: a subtle scale on press with a strong ease-out.
 # Scoped to elements that have a key= (Streamlit adds an st-key-* class), no private selectors.
@@ -28,6 +28,11 @@ st.html(
 <style>
 [class*="st-key-"] button { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
 [class*="st-key-"] button:active { transform: scale(0.97); }
+/* Questions get a soft tint so they are easy to tell apart from answers. */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+  background: var(--st-secondary-background-color, rgba(128,128,128,0.08));
+  border-radius: 12px;
+}
 @media (prefers-reduced-motion: reduce) {
   [class*="st-key-"] button { transition: none; }
   [class*="st-key-"] button:active { transform: none; }
@@ -125,9 +130,8 @@ with st.sidebar:
         short = shorten_middle(d.doc_name, 22)  # fits the sidebar on one line
         with st.container(border=True):
             st.markdown(f"**{escape_markdown(short)}**", help=d.doc_name if short != d.doc_name else None)
-            count, menu = st.columns([1, 1], vertical_alignment="center")
-            count.caption(plural(d.chunk_count, "passage"))
-            with menu.popover("Remove", icon=":material/delete:", type="tertiary", width="stretch"):
+            st.caption(f":green[:material/check_circle:] Ready · {plural(d.chunk_count, 'passage')}")
+            with st.popover("Remove", icon=":material/delete:", type="tertiary", width="stretch"):
                 st.write(f"Remove **{escape_markdown(short)}** and its indexed passages?")
                 if st.button("Remove", key=f"remove-{d.doc_id}", type="primary", width="stretch"):
                     store.delete_document(d.doc_id)
@@ -136,16 +140,30 @@ with st.sidebar:
                     st.rerun()
 
     models, ollama_ok = available_llms(settings.llm_model)
+    st.subheader("Voice")
+    speak = st.toggle("Read answers aloud", value=False, help="Uses your computer's built-in voice.")
+    st.caption("Speak a question with the microphone in the chat box." if docs else "Add a PDF to ask by voice.")
+
     with st.expander("Settings", icon=":material/tune:"):
-        model = st.selectbox("Answer model", models, index=models.index(settings.llm_model))
-        top_k = st.slider("Passages to retrieve", 1, 10, settings.top_k, help="How many passages the model gets to read (top-k).")
+        model = st.selectbox(
+            "Answer model", models, index=models.index(settings.llm_model),
+            help="The local model that writes answers. Larger models are slower but may be more thorough.",
+        )
+        top_k = st.slider(
+            "Passages to read", 1, 10, settings.top_k,
+            help="How many of the best-matching passages the model reads before answering (top-k). "
+            "More can help with questions spanning several pages, but is slower.",
+        )
         min_score = st.slider(
-            "Minimum similarity", 0.0, 1.0, settings.min_score, 0.01,
-            help="Passages scoring below this are dropped; if none remain, no answer is generated. "
+            "Minimum match", 0.0, 1.0, settings.min_score, 0.01,
+            help="How closely a passage must match your question to be used (similarity). "
+            "If nothing matches, no answer is generated. "
             "The default was calibrated on one test corpus (see docs/EVALUATION.md). 0 keeps all top-k.",
         )
-        scope = st.multiselect("Search in", [d.doc_name for d in docs], key="scope", placeholder="All documents")
-        speak = st.toggle("Read answers aloud", value=False, help="Uses your computer's built-in voice.")
+        scope = st.multiselect(
+            "Search in", [d.doc_name for d in docs], key="scope", placeholder="All documents",
+            help="Limit the search to specific documents. Empty means all of them.",
+        )
 
 doc_ids = [d.doc_id for d in docs if d.doc_name in scope] or None
 
@@ -157,9 +175,9 @@ def render_sources(answer: Answer) -> None:
         st.caption(":material/link: Sources")
         for p in answer.cited:
             n = answer.sources.index(p) + 1
-            label = f"[{n}] {escape_markdown(shorten_middle(p.doc_name, 36))} · page {p.page}"
+            label = f"[{n}] {escape_markdown(shorten_middle(p.doc_name, 28))} · page {p.page} · {match_strength(p.score)} {p.score:.2f}"
             with st.expander(label, icon=":material/description:"):
-                st.caption(f"Similarity {p.score:.2f}")
+                st.caption(f"Similarity {p.score:.2f} · from {escape_markdown(p.doc_name)}")
                 st.markdown(escape_markdown(p.text))
     others = [p for p in answer.sources if p not in answer.cited]
     if others:
@@ -192,6 +210,7 @@ def render_message(msg: dict) -> None:
         if msg.get("answer"):
             render_sources(msg["answer"])
         if msg.get("audio"):
+            st.caption(":material/volume_up: Spoken answer")
             st.audio(msg["audio"], format="audio/wav")
 
 
@@ -255,7 +274,8 @@ if not docs and not st.session_state.messages:
     with st.container(border=True):
         st.subheader("How it works")
         st.markdown(
-            ":material/upload_file: **Add a PDF** in the sidebar. It's read and indexed on this computer.\n\n"
+            ":material/upload_file: **Add a PDF** in the sidebar (tap the arrow at the top left if it is hidden). "
+            "It's read and indexed on this computer.\n\n"
             ":material/chat: **Ask a question** by typing, or tap the microphone to speak.\n\n"
             ":material/fact_check: **Check the sources.** Every answer cites the pages it came from, "
             "and says so when your documents don't have the answer."
@@ -277,7 +297,7 @@ if submission:
         question = text
     elif audio is not None:
         try:
-            with st.spinner("Transcribing your question…"):
+            with st.spinner("Recording received. Transcribing your question…"):
                 question = get_transcriber().transcribe(audio.getvalue()) or None
         except TranscriptionError as exc:
             st.error(str(exc), title="Couldn't understand the recording")
@@ -288,7 +308,13 @@ if submission:
 
 if docs and not st.session_state.messages and not question:
     slot = st.empty()
-    picked = slot.pills("Try asking", SUGGESTIONS, label_visibility="collapsed", key="suggestion")
+    with slot.container(border=True):
+        st.subheader("Ready when you are")
+        st.caption(
+            f"Searching {plural(len(docs), 'document')} on this computer. Pick an example, type a question, "
+            "or use the microphone. Voice and search settings are in the sidebar."
+        )
+        picked = st.pills("Try asking", SUGGESTIONS, label_visibility="collapsed", key="suggestion")
     if picked:
         question = picked
         slot.empty()  # hide the suggestions before the first reply renders
@@ -308,6 +334,7 @@ if question:
                 try:
                     with st.spinner("Preparing the spoken answer…"):
                         audio_bytes = synthesize(answer.text, settings.tts_rate)
+                    st.caption(":material/volume_up: Spoken answer")
                     st.audio(audio_bytes, format="audio/wav", autoplay=True)
                 except SpeechSynthesisError as exc:
                     st.warning(f"Couldn't read the answer aloud: {exc}")

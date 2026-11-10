@@ -27,7 +27,7 @@ def test_empty_state_guides_the_user(app):
 
 def test_sidebar_controls_present(app):
     app.run()
-    assert [s.label for s in app.slider] == ["Passages to retrieve", "Minimum similarity"]
+    assert [s.label for s in app.slider] == ["Passages to read", "Minimum match"]
     assert any(b.label == "Clear conversation" and b.disabled for b in app.button)  # nothing to clear yet
     assert any(t.label == "Read answers aloud" for t in app.toggle)
 
@@ -35,4 +35,4 @@ def test_sidebar_controls_present(app):
 def test_min_similarity_defaults_to_calibrated_setting(app, monkeypatch):
     monkeypatch.setenv("VOICERAG_MIN_SCORE", "0.61")
     app.run()
-    assert next(s for s in app.slider if s.label == "Minimum similarity").value == pytest.approx(0.61)
+    assert next(s for s in app.slider if s.label == "Minimum match").value == pytest.approx(0.61)

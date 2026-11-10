@@ -32,3 +32,18 @@ def test_answer_markdown_only_neutralises_dollars():
 def test_plural():
     assert plural(1, "document") == "1 document" and plural(0, "document") == "0 documents"
     assert plural(2, "chunk") == "2 chunks"
+
+
+def test_citation_markers_become_badges_but_links_and_dollars_are_safe():
+    from voicerag.display import answer_markdown
+
+    assert answer_markdown("Uses 3 layers [1][2].") == "Uses 3 layers :blue-badge[1]:blue-badge[2]."
+    assert answer_markdown("[1](http://x.test) costs $5") == r"[1](http://x.test) costs \$5"
+
+
+def test_match_strength_bands():
+    from voicerag.display import match_strength
+
+    assert match_strength(0.74) == "Strong match"
+    assert match_strength(0.62) == "Good match"
+    assert match_strength(0.50) == "Weak match"
