@@ -6,6 +6,9 @@ build-backend = "setuptools.build_meta"
 name = "voicerag"
 version = "0.1.0"
 description = "Local-first, voice-enabled RAG assistant for technical PDF documents"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Renil Immanuel C" }]
 requires-python = ">=3.11"
 dependencies = [
     "pymupdf>=1.24",

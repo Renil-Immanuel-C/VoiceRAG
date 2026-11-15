@@ -1,22 +1,50 @@
 # Environments and secrets
 .venv/
 venv/
+env/
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
 
-# Local data: vector DB, uploads, generated artifacts
+# Local data: vector DB, uploads, generated artifacts (including evaluation stores)
 data/uploads/*
 data/chroma/*
+data/eval/
+# Public report used by the evaluation: downloaded on demand (python evaluation/sample_report.py), not redistributed
+docs/sample.pdf
 !data/uploads/.gitkeep
 !data/chroma/.gitkeep
 chunks.json
 
+# Private audio and transcription samples
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.webm
+transcripts/
+recordings/
+
+# Logs and temporary files
+*.log
+*.tmp
+tmp/
+
 # Editor / OS
 .vscode/
+.idea/
 .DS_Store
 Thumbs.db

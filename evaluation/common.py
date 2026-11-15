@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+import sample_report
 from voicerag.config import Settings
 from voicerag.embeddings import OllamaEmbedder
 from voicerag.pipeline import index_pdf
@@ -48,6 +49,7 @@ def load_questions() -> list[Question]:
 
 def build_index(chunk_size: int, overlap: int, name: str) -> tuple[VectorStore, OllamaEmbedder, Settings]:
     """Index both evaluation PDFs into data/eval/<name> (kept out of your real store)."""
+    sample_report.require()  # the public report is not in the repo; see evaluation/sample_report.py
     cfg = Settings(chunk_size=chunk_size, chunk_overlap=overlap, data_dir=ROOT / "data" / "eval" / name)
     embedder = OllamaEmbedder(cfg.embed_model, cfg.ollama_host)
     store = VectorStore(cfg.chroma_dir)
