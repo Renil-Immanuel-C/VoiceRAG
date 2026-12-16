@@ -52,3 +52,10 @@ def test_percentile_nearest_rank():
 
 def test_mean():
     assert mean([1, 2, 3]) == 2 and math.isnan(mean([]))
+
+
+def test_keyword_correct_ignores_typographic_hyphens_and_spaces():
+    assert keyword_correct("a proof\u2011of\u2011concept [1]", [["proof-of-concept"]])
+    assert keyword_correct("about 80\u202f% accuracy", [["80%"]])
+    assert keyword_correct("up to a 7\u00d7 improvement", [["7x"]])
+    assert not keyword_correct("about 60\u202f% accuracy", [["80%"]])

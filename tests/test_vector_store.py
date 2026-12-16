@@ -1,4 +1,3 @@
-import uuid
 
 import pytest
 
@@ -13,7 +12,7 @@ def chunk(doc, page, idx, text):
 
 @pytest.fixture
 def store():
-    return VectorStore(name=f"t{uuid.uuid4().hex}")  # unique: in-memory client is shared
+    return VectorStore()  # unique: in-memory client is shared
 
 
 def add(store, chunks):
@@ -75,8 +74,48 @@ def test_length_mismatch_rejected(store):
 
 
 def test_data_persists_on_disk(tmp_path):
-    s1 = VectorStore(tmp_path / "db")
+    s1 = VectorStore("m", tmp_path / "db", name="kept")
     add(s1, [chunk("A", 1, 0, "persistent fact")])
     del s1
-    s2 = VectorStore(tmp_path / "db")
+    s2 = VectorStore("m", tmp_path / "db", name="kept")
     assert s2.count() == 1 and s2.has_document("A")
+
+
+# ---- sessions ------------------------------------------------------------------------
+def collection_names(store):
+    return {c.name for c in store._client.list_collections()}
+
+
+def test_sessions_cannot_see_or_delete_each_others_documents():
+    mine, theirs = VectorStore("m"), VectorStore("m")  # same process, as on the server
+    add(mine, [chunk("A", 1, 0, "my private salary figures")])
+    add(theirs, [chunk("B", 1, 0, "cats")])
+    q = FakeEmbedder().embed_query("salary figures")
+    assert [d.doc_id for d in theirs.list_documents()] == ["B"] and not theirs.has_document("A")
+    assert {h.metadata["doc_id"] for h in theirs.query(q, 10)} == {"B"}
+    assert theirs.query(q, 10, ["A"]) == []  # not even when asking for the other document by id
+    assert theirs.delete_document("A") == 0 and mine.count() == 1
+
+
+def test_closing_a_session_deletes_its_data():
+    store, other = VectorStore("m"), VectorStore("m")
+    add(store, [chunk("A", 1, 0, "cats")])
+    assert store.name in collection_names(other)
+    store.close()
+    store.close()  # harmless
+    assert store.name not in collection_names(other) and other.name in collection_names(other)
+
+
+def test_index_from_another_embedding_model_is_rejected(tmp_path):
+    VectorStore("model-a", tmp_path / "db", name="kept")
+    with pytest.raises(ValueError, match="model-a"):
+        VectorStore("model-b", tmp_path / "db", name="kept")
+
+
+def test_all_chunks_follows_changes_and_reading_order(store):
+    add(store, [chunk("A", 2, 0, "second"), chunk("A", 1, 0, "first")])
+    assert [h.text for h in store.all_chunks()] == ["first", "second"]
+    add(store, [chunk("A", 3, 0, "third")])
+    assert len(store.all_chunks()) == 3
+    store.delete_document("A")
+    assert store.all_chunks() == []

@@ -1,17 +1,17 @@
-import uuid
 
 import pytest
 
 from fakes import FakeEmbedder
 from voicerag.config import Settings
-from voicerag.pdf_reader import NoExtractableTextError
-from voicerag.pipeline import index_pdf
+from voicerag.embeddings import EmbeddingError
+from voicerag.pdf_reader import NoExtractableTextError, PDFReadError
+from voicerag.pipeline import index_pdf, index_pdf_bytes
 from voicerag.vector_store import VectorStore
 
 
 @pytest.fixture
 def store():
-    return VectorStore(name=f"t{uuid.uuid4().hex}")
+    return VectorStore()
 
 
 def test_index_then_duplicate_is_skipped(make_pdf, store):
@@ -39,3 +39,29 @@ def test_scanned_pdf_not_indexed(make_pdf, store):
     with pytest.raises(NoExtractableTextError):
         index_pdf(make_pdf("scan.pdf", [""]), Settings(), FakeEmbedder(), store)
     assert store.count() == 0
+
+
+def test_interrupted_indexing_leaves_nothing_behind(make_pdf, store):
+    class Failing(FakeEmbedder):
+        def embed_documents(self, texts, on_progress=None):
+            raise EmbeddingError("service went away")
+
+    path = make_pdf("a.pdf", ["First page text.", "Second page text."])
+    with pytest.raises(EmbeddingError):
+        index_pdf(path, Settings(), Failing(), store)
+    assert store.count() == 0
+    assert index_pdf(path, Settings(), FakeEmbedder(), store).chunk_count == 2  # and it can be retried
+
+
+def test_passage_limit_is_checked_before_using_the_embedding_quota(make_pdf, store):
+    emb = FakeEmbedder()
+    with pytest.raises(PDFReadError, match="too long to index"):
+        index_pdf(make_pdf("a.pdf", ["One.", "Two.", "Three."]), Settings(max_chunks=2), emb, store)
+    assert emb.document_calls == 0 and store.count() == 0
+
+
+def test_progress_is_reported(make_pdf, store):
+    seen = []
+    data = make_pdf("a.pdf", ["One.", "Two."]).read_bytes()
+    index_pdf_bytes("a.pdf", data, Settings(), FakeEmbedder(), store, lambda done, total: seen.append((done, total)))
+    assert seen == [(2, 2)]

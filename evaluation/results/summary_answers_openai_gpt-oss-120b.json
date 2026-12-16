@@ -1,0 +1,82 @@
+{
+  "n_total": 66,
+  "n_answerable": 44,
+  "n_unanswerable": 22,
+  "answerable": {
+    "answered": 0.9545454545454546,
+    "keyword_correct": 0.8181818181818182,
+    "retrieval_had_evidence": 0.9772727272727273,
+    "has_citation": 0.9545454545454546,
+    "citation_on_relevant_page": 0.9545454545454546,
+    "wrong_refusals": [
+      "K02",
+      "K03"
+    ],
+    "keyword_misses": [
+      "S01",
+      "P05",
+      "M02",
+      "B01",
+      "B03",
+      "B05"
+    ],
+    "no_relevant_citation": []
+  },
+  "unanswerable": {
+    "refused": 1.0,
+    "wrongly_answered": []
+  },
+  "invalid_citation_events": 0,
+  "latency_all_p50": 0.8,
+  "latency_all_p95": 1.42,
+  "latency_llm_p50": 0.91,
+  "latency_llm_p95": 1.43,
+  "llm_calls": 49,
+  "by_category": {
+    "direct": {
+      "n": 13,
+      "grounded": 1.0,
+      "keyword_correct": 0.9230769230769231
+    },
+    "paraphrase": {
+      "n": 7,
+      "grounded": 1.0,
+      "keyword_correct": 0.8571428571428571
+    },
+    "multi_passage": {
+      "n": 4,
+      "grounded": 1.0,
+      "keyword_correct": 0.75
+    },
+    "insufficient": {
+      "n": 7,
+      "grounded": 0.0,
+      "keyword_correct": null
+    },
+    "unrelated": {
+      "n": 14,
+      "grounded": 0.0,
+      "keyword_correct": null
+    },
+    "multi_doc": {
+      "n": 7,
+      "grounded": 0.8571428571428571,
+      "keyword_correct": 0.8571428571428571
+    },
+    "broad": {
+      "n": 7,
+      "grounded": 1.0,
+      "keyword_correct": 0.5714285714285714
+    },
+    "follow_up": {
+      "n": 4,
+      "grounded": 1.0,
+      "keyword_correct": 1.0
+    },
+    "exact_term": {
+      "n": 3,
+      "grounded": 0.3333333333333333,
+      "keyword_correct": 0.3333333333333333
+    }
+  }
+}

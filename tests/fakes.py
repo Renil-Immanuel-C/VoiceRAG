@@ -1,4 +1,4 @@
-"""Deterministic stand-in for Ollama so tests run offline and instantly."""
+"""Deterministic stand-in for the embedding service so tests run offline and instantly."""
 
 import hashlib
 import math
@@ -18,11 +18,15 @@ def _vec(text: str) -> list[float]:
 
 
 class FakeEmbedder:
+    model = "fake"
+
     def __init__(self) -> None:
         self.document_calls = 0
 
-    def embed_documents(self, texts):
+    def embed_documents(self, texts, on_progress=None):
         self.document_calls += 1
+        if on_progress:
+            on_progress(len(texts), len(texts))
         return [_vec(t) for t in texts]
 
     def embed_query(self, text):

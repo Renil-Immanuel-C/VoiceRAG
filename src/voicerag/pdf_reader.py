@@ -1,17 +1,23 @@
-"""PDF validation and page-aware text extraction."""
+"""PDF validation and page-aware text extraction. Works on bytes; nothing is written to disk."""
 
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
+import os
+import subprocess
+import sys
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
-import pymupdf
-
 logger = logging.getLogger(__name__)
 
-MIN_PAGE_CHARS = 1  # a page with fewer non-space characters counts as empty
+_WORKER = Path(__file__).with_name("pdf_worker.py")
+_SLOTS = threading.Semaphore(2)  # parse at most two PDFs at once; small hosts have little memory
+# The worker gets only what Python needs to start, so API keys are never in its environment.
+_WORKER_ENV = {k: v for k, v in os.environ.items() if k.upper() in {"PATH", "SYSTEMROOT", "SYSTEMDRIVE", "TEMP", "TMP", "LD_LIBRARY_PATH"}}
 
 
 class PDFReadError(Exception):
@@ -36,63 +42,73 @@ class ExtractedDocument:
     pages: list[PageText]  # only pages that contain text
 
 
-def hash_file(path: Path) -> str:
-    """SHA-256 of the file contents, read in blocks so large files stay cheap."""
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
+def hash_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
-def validate_pdf(path: Path, max_mb: int = 50) -> None:
+def validate_pdf(name: str, data: bytes, max_mb: int) -> None:
     """Cheap checks before parsing. Raises PDFReadError with a user-safe message."""
-    if not path.is_file():
-        raise PDFReadError(f"File not found: {path.name}")
-    if path.suffix.lower() != ".pdf":
-        raise PDFReadError(f"Not a .pdf file: {path.name}")
-    size = path.stat().st_size
-    if size == 0:
-        raise PDFReadError(f"File is empty: {path.name}")
-    if size > max_mb * 1024 * 1024:
-        raise PDFReadError(f"File exceeds {max_mb} MB limit: {path.name}")
-    with path.open("rb") as f:
-        # The extension can lie; real PDFs start with the %PDF magic bytes.
-        if b"%PDF-" not in f.read(1024):
-            raise PDFReadError(f"File content is not a PDF: {path.name}")
+    if not name.lower().endswith(".pdf"):
+        raise PDFReadError(f"Not a .pdf file: {name}")
+    if not data:
+        raise PDFReadError(f"File is empty: {name}")
+    if len(data) > max_mb * 1024 * 1024:
+        raise PDFReadError(f"File exceeds {max_mb} MB limit: {name}")
+    # The extension can lie; real PDFs start with the %PDF magic bytes.
+    if b"%PDF-" not in data[:1024]:
+        raise PDFReadError(f"File content is not a PDF: {name}")
 
 
-def read_pdf(path: str | Path, max_mb: int = 50) -> ExtractedDocument:
+def _run_worker(data: bytes, max_pages: int, timeout_s: int) -> dict:
+    # -I: isolated mode, so nothing from the current folder or PYTHON* variables is imported.
+    command = [sys.executable, "-I", str(_WORKER), str(max_pages), str(timeout_s)]
+    with _SLOTS:
+        done = subprocess.run(command, input=data, capture_output=True, timeout=timeout_s, env=_WORKER_ENV)
+    if done.returncode != 0:
+        logger.warning("PDF worker ended with code %s", done.returncode)
+        return {"error": "corrupt"}
+    return json.loads(done.stdout)
+
+
+def read_pdf_bytes(
+    name: str, data: bytes, max_mb: int = 25, max_pages: int = 400, timeout_s: int = 60
+) -> ExtractedDocument:
     """Validate a PDF and extract text per page.
 
     Raises PDFReadError for unreadable files and NoExtractableTextError for
     PDFs that open fine but contain no text (e.g. scanned images).
     """
-    path = Path(path)
-    validate_pdf(path, max_mb)
-
+    validate_pdf(name, data, max_mb)
     try:
-        with pymupdf.open(path) as pdf:
-            if pdf.needs_pass:
-                raise PDFReadError(f"PDF is password-protected: {path.name}")
-            pages = []
-            for number, page in enumerate(pdf, start=1):
-                text = page.get_text("text").strip()
-                if len(text) >= MIN_PAGE_CHARS:
-                    pages.append(PageText(page=number, text=text))
-            page_count = len(pdf)
-    except PDFReadError:
-        raise
-    except Exception as exc:  # pymupdf raises several error types for corrupt files
-        logger.warning("Failed to parse %s: %s", path.name, exc)
-        raise PDFReadError(f"Could not parse PDF (corrupt?): {path.name}") from exc
+        result = _run_worker(data, max_pages, timeout_s)
+    except subprocess.TimeoutExpired:
+        raise PDFReadError(f"Reading took longer than {timeout_s} seconds: {name}") from None
+    except (OSError, ValueError):
+        result = {"error": "corrupt"}
 
-    if not pages:
-        raise NoExtractableTextError(
-            f"No extractable text in {path.name}; it may be a scanned PDF (OCR needed)."
+    if "error" in result:
+        raise PDFReadError(
+            {
+                "password": f"PDF is password-protected: {name}",
+                "pages": f"PDF has more than {max_pages} pages: {name}",
+                "text": f"PDF contains too much text: {name}",
+            }.get(result["error"], f"Could not parse PDF (corrupt?): {name}")
         )
+    if not result["pages"]:
+        raise NoExtractableTextError(f"No extractable text in {name}; it may be a scanned PDF (OCR needed).")
 
-    logger.info("Read %s: %d/%d pages with text", path.name, len(pages), page_count)
+    logger.info("Read a PDF: %d/%d pages with text", len(result["pages"]), result["page_count"])
     return ExtractedDocument(
-        name=path.name, doc_hash=hash_file(path), page_count=page_count, pages=pages
+        name=name,
+        doc_hash=hash_bytes(data),
+        page_count=result["page_count"],
+        pages=[PageText(number, text) for number, text in result["pages"]],
     )
+
+
+def read_pdf(path: str | Path, max_mb: int = 25, **limits) -> ExtractedDocument:
+    """Same, for a file on disk (scripts and evaluation)."""
+    path = Path(path)
+    if not path.is_file():
+        raise PDFReadError(f"File not found: {path.name}")
+    return read_pdf_bytes(path.name, path.read_bytes(), max_mb, **limits)

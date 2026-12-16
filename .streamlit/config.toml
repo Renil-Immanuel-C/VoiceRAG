@@ -1,5 +1,5 @@
 # VoiceRAG theme: violet/indigo AI workspace, light + dark (the user can switch in Settings).
-# Fonts are self-hosted in static/fonts (see SOURCE.txt there): no font CDN, local-first.
+# Fonts are self-hosted in static/fonts (see SOURCE.txt there): no font CDN.
 #   Space Grotesk = headings, Inter = interface text, JetBrains Mono = code and technical metadata.
 
 [theme]
@@ -84,11 +84,12 @@ primaryColor = "#A78BFA"
 linkColor = "#A5B4FC"
 
 [server]
-maxUploadSize = 50
+maxUploadSize = 25  # MB; keep in step with VOICERAG_MAX_PDF_MB
 enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
 
 [client]
-toolbarMode = "minimal"  # hides the "Deploy" button; this app runs locally
+toolbarMode = "minimal"  # hides the "Deploy" button
+showErrorDetails = "none"  # never show internal errors or paths to visitors

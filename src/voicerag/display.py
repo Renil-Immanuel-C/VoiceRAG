@@ -30,28 +30,31 @@ def escape_markdown(text: str) -> str:
     return _MD_SPECIAL.sub(r"\\\1", text)
 
 
-_CITATION = re.compile(r"\[(\d+)\](?!\()")  # [1], but not a Markdown link like [1](url)
+_CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
 
 def answer_markdown(text: str) -> str:
     """Model answers keep their Markdown (lists, bold), but a stray $ must not start LaTeX.
 
+    Links and images are switched off by breaking their syntax. A PDF can contain hidden instructions, and an image
+    the model was tricked into writing would make the browser send data to its address without a click.
     Citation markers like [1] are shown as small badges. Display only: the stored answer text is unchanged.
     """
-    return _CITATION.sub(r":blue-badge[\1]", text.replace("$", r"\$"))
+    text = text.replace("](", "] (").replace("]:", r"]\:").replace("$", r"\$")
+    return _CITATION.sub(r":blue-badge[\1]", text)
 
 
 def match_color(score: float) -> str:
     """Streamlit text colour name that goes with match_strength (green / violet / orange)."""
-    return "green" if score >= 0.70 else "violet" if score >= 0.60 else "orange"
+    return "green" if score >= 0.62 else "violet" if score >= 0.54 else "orange"
 
 
 def match_strength(score: float) -> str:
     """Plain-language reading of a cosine similarity. Bands follow the calibration in docs/EVALUATION.md
-    (off-topic questions scored <= 0.57, answerable ones >= 0.62, typical relevant 0.70-0.74)."""
-    if score >= 0.70:
+    (with bge-m3, unrelated questions scored below 0.50 and the typical answerable one 0.65)."""
+    if score >= 0.62:
         return "Strong match"
-    if score >= 0.60:
+    if score >= 0.54:
         return "Good match"
     return "Weak match"
 

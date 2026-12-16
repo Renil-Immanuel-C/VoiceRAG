@@ -6,36 +6,55 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from dotenv import dotenv_values
 
-def _env(name: str, default: str) -> str:
-    return os.environ.get(f"VOICERAG_{name}", default)
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"  # project root; gitignored, holds the API keys
+
+GROQ_URL = "https://api.groq.com/openai/v1"
+CLOUDFLARE_URL = "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
 
 
 @dataclass(frozen=True)
 class Settings:
-    """Immutable settings object; build with `Settings.from_env()`."""
+    """Immutable settings object; build with `Settings.from_env()`.
 
-    llm_model: str = "qwen3:4b"
-    embed_model: str = "nomic-embed-text"
-    ollama_host: str = "http://localhost:11434"
+    Each AI service is a base URL, a key and a model, and speaks the OpenAI-compatible API. Another
+    provider that offers that API can be used by changing these values only.
+    """
+
+    # Answers and follow-up rewriting (Groq). Keys use repr=False so they cannot end up in logs.
+    llm_base_url: str = GROQ_URL
+    llm_api_key: str = field(default="", repr=False)
+    llm_model: str = "openai/gpt-oss-120b"
+    # Groq's daily limits are per model, so a separate small model saves the answer model's quota.
+    rewrite_model: str = "openai/gpt-oss-20b"
+
+    # Embeddings (Cloudflare Workers AI)
+    embed_base_url: str = ""
+    embed_api_key: str = field(default="", repr=False)
+    embed_model: str = "@cf/baai/bge-m3"
+
+    # Speech to text (Groq)
+    stt_base_url: str = GROQ_URL
+    stt_api_key: str = field(default="", repr=False)
+    stt_model: str = "whisper-large-v3-turbo"
+    stt_language: str = "en"
 
     chunk_size: int = 800  # max characters per chunk
     chunk_overlap: int = 150  # characters shared between neighbouring chunks
     top_k: int = 4  # passages retrieved per question
-    # Passages below this cosine similarity are dropped; if none remain the LLM is not called.
-    # 0.58 sits between the highest off-topic score (0.566) and the lowest answerable score
-    # (0.619) measured in docs/EVALUATION.md. Calibrated on one corpus; re-tune for yours.
-    min_score: float = 0.58
+    # Passages below this cosine similarity need strong keyword evidence to be used. The value belongs to
+    # the embedding model above and was measured in docs/EVALUATION.md; re-measure it if you change the model.
+    min_score: float = 0.50
 
-    data_dir: Path = field(default_factory=lambda: Path("data"))
-    max_pdf_mb: int = 50
-
-    # Speech. Whisper runs on CPU by default so the GPU stays free for the LLM.
-    stt_model: str = "small"  # tiny | base | small | medium: bigger = more accurate, slower
-    stt_device: str = "cpu"
-    stt_compute_type: str = "int8"
-    stt_language: str = "en"
-    tts_rate: int = 175  # words per minute
+    # Limits for untrusted input and shared free-tier quotas
+    max_pdf_mb: int = 25  # keep in step with maxUploadSize in .streamlit/config.toml
+    max_pages: int = 400
+    max_chunks: int = 2000  # per document
+    max_documents: int = 5  # per session
+    pdf_timeout_s: int = 60
+    max_audio_s: int = 60
+    max_questions_per_hour: int = 20  # per session; also applied to recordings
 
     def __post_init__(self) -> None:
         if self.chunk_size <= 0:
@@ -45,31 +64,54 @@ class Settings:
         if self.top_k <= 0:
             raise ValueError("top_k must be positive")
 
-    @property
-    def upload_dir(self) -> Path:
-        return self.data_dir / "uploads"
-
-    @property
-    def chroma_dir(self) -> Path:
-        return self.data_dir / "chroma"
+    def missing_keys(self) -> list[str]:
+        """Names of required variables that are not set (never their values)."""
+        missing = []
+        if not self.llm_api_key:
+            missing.append("GROQ_API_KEY")
+        if not self.embed_base_url:
+            missing.append("CLOUDFLARE_ACCOUNT_ID")
+        if not self.embed_api_key:
+            missing.append("CLOUDFLARE_API_TOKEN")
+        return missing
 
     @classmethod
     def from_env(cls) -> "Settings":
-        """Read VOICERAG_* environment variables, falling back to defaults."""
+        """Read settings from the process environment, then the .env file, then defaults."""
         d = cls()
+        values = {**dotenv_values(ENV_FILE), **os.environ}
+
+        def get(name: str, default: str = "") -> str:
+            return (values.get(name) or "").strip() or default
+
+        def number(name: str, default):
+            return type(default)(get(f"VOICERAG_{name}", str(default)))
+
+        groq_key = get("GROQ_API_KEY")
+        account = get("CLOUDFLARE_ACCOUNT_ID")
         return cls(
-            llm_model=_env("LLM_MODEL", d.llm_model),
-            embed_model=_env("EMBED_MODEL", d.embed_model),
-            ollama_host=_env("OLLAMA_HOST", d.ollama_host),
-            chunk_size=int(_env("CHUNK_SIZE", str(d.chunk_size))),
-            chunk_overlap=int(_env("CHUNK_OVERLAP", str(d.chunk_overlap))),
-            top_k=int(_env("TOP_K", str(d.top_k))),
-            min_score=float(_env("MIN_SCORE", str(d.min_score))),
-            data_dir=Path(_env("DATA_DIR", str(d.data_dir))),
-            max_pdf_mb=int(_env("MAX_PDF_MB", str(d.max_pdf_mb))),
-            stt_model=_env("STT_MODEL", d.stt_model),
-            stt_device=_env("STT_DEVICE", d.stt_device),
-            stt_compute_type=_env("STT_COMPUTE_TYPE", d.stt_compute_type),
-            stt_language=_env("STT_LANGUAGE", d.stt_language),
-            tts_rate=int(_env("TTS_RATE", str(d.tts_rate))),
+            llm_base_url=get("VOICERAG_LLM_BASE_URL", d.llm_base_url),
+            llm_api_key=get("VOICERAG_LLM_API_KEY", groq_key),
+            llm_model=get("VOICERAG_LLM_MODEL", d.llm_model),
+            rewrite_model=get("VOICERAG_REWRITE_MODEL", d.rewrite_model),
+            embed_base_url=get(
+                "VOICERAG_EMBED_BASE_URL", CLOUDFLARE_URL.format(account_id=account) if account else ""
+            ),
+            embed_api_key=get("VOICERAG_EMBED_API_KEY", get("CLOUDFLARE_API_TOKEN")),
+            embed_model=get("VOICERAG_EMBED_MODEL", d.embed_model),
+            stt_base_url=get("VOICERAG_STT_BASE_URL", d.stt_base_url),
+            stt_api_key=get("VOICERAG_STT_API_KEY", groq_key),
+            stt_model=get("VOICERAG_STT_MODEL", d.stt_model),
+            stt_language=get("VOICERAG_STT_LANGUAGE", d.stt_language),
+            chunk_size=number("CHUNK_SIZE", d.chunk_size),
+            chunk_overlap=number("CHUNK_OVERLAP", d.chunk_overlap),
+            top_k=number("TOP_K", d.top_k),
+            min_score=number("MIN_SCORE", d.min_score),
+            max_pdf_mb=number("MAX_PDF_MB", d.max_pdf_mb),
+            max_pages=number("MAX_PAGES", d.max_pages),
+            max_chunks=number("MAX_CHUNKS", d.max_chunks),
+            max_documents=number("MAX_DOCUMENTS", d.max_documents),
+            pdf_timeout_s=number("PDF_TIMEOUT_S", d.pdf_timeout_s),
+            max_audio_s=number("MAX_AUDIO_S", d.max_audio_s),
+            max_questions_per_hour=number("MAX_QUESTIONS_PER_HOUR", d.max_questions_per_hour),
         )

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -12,7 +12,7 @@ from voicerag.chunking import chunk_pages
 from voicerag.config import Settings
 from voicerag.embeddings import Embedder
 from voicerag.generation import Answer, Generator
-from voicerag.pdf_reader import read_pdf
+from voicerag.pdf_reader import PDFReadError, hash_bytes, read_pdf_bytes
 from voicerag.retrieval import Retriever
 from voicerag.text_cleaner import clean_pages
 from voicerag.vector_store import VectorStore
@@ -77,21 +77,39 @@ class IndexResult:
     already_indexed: bool  # True if the same content was in the store; nothing was done
 
 
-def index_pdf(
-    path: str | Path, settings: Settings, embedder: Embedder, store: VectorStore
+def index_pdf_bytes(
+    name: str,
+    data: bytes,
+    settings: Settings,
+    embedder: Embedder,
+    store: VectorStore,
+    on_progress: Callable[[int, int], None] | None = None,
 ) -> IndexResult:
     """Index one PDF. Raises PDFReadError / EmbeddingError on failure.
 
     Duplicate detection is by content hash, so a renamed copy is also skipped.
+    `on_progress` receives (passages embedded so far, total).
     """
-    doc = read_pdf(path, settings.max_pdf_mb)
-    if store.has_document(doc.doc_hash):
-        logger.info("Skipping %s: already indexed", doc.name)
-        return IndexResult(doc.doc_hash, doc.name, 0, already_indexed=True)
+    doc_hash = hash_bytes(data)
+    if store.has_document(doc_hash):
+        return IndexResult(doc_hash, name, 0, already_indexed=True)
 
+    doc = read_pdf_bytes(name, data, settings.max_pdf_mb, settings.max_pages, settings.pdf_timeout_s)
     pages = clean_pages(doc.pages)
     chunks = chunk_pages(pages, doc.doc_hash, doc.name, settings.chunk_size, settings.chunk_overlap)
-    embeddings = embedder.embed_documents([c.text for c in chunks])
-    store.add_chunks(chunks, embeddings)  # only after embedding fully succeeded
-    logger.info("Indexed %s: %d chunks", doc.name, len(chunks))
+    if not chunks:
+        raise PDFReadError(f"No usable text found in {name}")
+    if len(chunks) > settings.max_chunks:
+        raise PDFReadError(f"This PDF is too long to index ({len(chunks)} passages, limit {settings.max_chunks}): {name}")
+    embeddings = embedder.embed_documents([c.text for c in chunks], on_progress)
+    store.add_chunks(chunks, embeddings)  # only after embedding fully succeeded, so no half-indexed documents
+    logger.info("Indexed a document: %d chunks", len(chunks))
     return IndexResult(doc.doc_hash, doc.name, len(chunks), already_indexed=False)
+
+
+def index_pdf(path: str | Path, settings: Settings, embedder: Embedder, store: VectorStore) -> IndexResult:
+    """Same, for a file on disk (scripts and evaluation)."""
+    path = Path(path)
+    if not path.is_file():
+        raise PDFReadError(f"File not found: {path.name}")
+    return index_pdf_bytes(path.name, path.read_bytes(), settings, embedder, store)

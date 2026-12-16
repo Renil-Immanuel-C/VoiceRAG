@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8
+# The voicerag package itself (editable, so edits in src/ take effect immediately)
+-e .

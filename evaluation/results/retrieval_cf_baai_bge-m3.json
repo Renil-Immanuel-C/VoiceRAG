@@ -1,0 +1,2695 @@
+{
+ "embed_model": "@cf/baai/bge-m3",
+ "chunks": 96,
+ "top_k": 4,
+ "min_score": 0.5,
+ "semantic": {
+  "n": 44,
+  "found": 0.8181818181818182,
+  "hit@1": 0.8181818181818182,
+  "recall": 0.7427685950413224,
+  "mrr": 0.8181818181818182
+ },
+ "app": {
+  "n": 44,
+  "found": 0.9772727272727273,
+  "hit@1": 0.8863636363636364,
+  "recall": 0.8719008264462811,
+  "mrr": 0.9261363636363636
+ },
+ "app_by_category": {
+  "direct": {
+   "n": 13,
+   "found": 1.0,
+   "hit@1": 1.0,
+   "recall": 1.0,
+   "mrr": 1.0
+  },
+  "paraphrase": {
+   "n": 7,
+   "found": 1.0,
+   "hit@1": 0.8571428571428571,
+   "recall": 0.8571428571428571,
+   "mrr": 0.8928571428571429
+  },
+  "multi_passage": {
+   "n": 4,
+   "found": 1.0,
+   "hit@1": 1.0,
+   "recall": 0.7499999999999999,
+   "mrr": 1.0
+  },
+  "multi_doc": {
+   "n": 6,
+   "found": 1.0,
+   "hit@1": 1.0,
+   "recall": 1.0,
+   "mrr": 1.0
+  },
+  "broad": {
+   "n": 7,
+   "found": 1.0,
+   "hit@1": 0.5714285714285714,
+   "recall": 0.6233766233766234,
+   "mrr": 0.7857142857142857
+  },
+  "follow_up": {
+   "n": 4,
+   "found": 1.0,
+   "hit@1": 1.0,
+   "recall": 1.0,
+   "mrr": 1.0
+  },
+  "exact_term": {
+   "n": 3,
+   "found": 0.6666666666666666,
+   "hit@1": 0.6666666666666666,
+   "recall": 0.6666666666666666,
+   "mrr": 0.6666666666666666
+  }
+ },
+ "nothing_found": [
+  "K03"
+ ],
+ "wrong_pages_only": [],
+ "unrelated_with_passages": [],
+ "thresholds": [
+  {
+   "threshold": 0.4,
+   "answerable_kept": 1.0,
+   "unrelated_rejected": 0.7142857142857143
+  },
+  {
+   "threshold": 0.42,
+   "answerable_kept": 0.9736842105263158,
+   "unrelated_rejected": 0.7142857142857143
+  },
+  {
+   "threshold": 0.44,
+   "answerable_kept": 0.9473684210526315,
+   "unrelated_rejected": 0.7142857142857143
+  },
+  {
+   "threshold": 0.46,
+   "answerable_kept": 0.9473684210526315,
+   "unrelated_rejected": 0.7857142857142857
+  },
+  {
+   "threshold": 0.48,
+   "answerable_kept": 0.9473684210526315,
+   "unrelated_rejected": 0.9285714285714286
+  },
+  {
+   "threshold": 0.5,
+   "answerable_kept": 0.9473684210526315,
+   "unrelated_rejected": 1.0
+  },
+  {
+   "threshold": 0.52,
+   "answerable_kept": 0.9210526315789473,
+   "unrelated_rejected": 1.0
+  },
+  {
+   "threshold": 0.54,
+   "answerable_kept": 0.8157894736842105,
+   "unrelated_rejected": 1.0
+  },
+  {
+   "threshold": 0.56,
+   "answerable_kept": 0.7368421052631579,
+   "unrelated_rejected": 1.0
+  },
+  {
+   "threshold": 0.58,
+   "answerable_kept": 0.6842105263157895,
+   "unrelated_rejected": 1.0
+  },
+  {
+   "threshold": 0.6,
+   "answerable_kept": 0.6578947368421053,
+   "unrelated_rejected": 1.0
+  },
+  {
+   "threshold": 0.62,
+   "answerable_kept": 0.5789473684210527,
+   "unrelated_rejected": 1.0
+  },
+  {
+   "threshold": 0.64,
+   "answerable_kept": 0.5526315789473685,
+   "unrelated_rejected": 1.0
+  }
+ ],
+ "scores": {
+  "answerable": [
+   0.667,
+   0.692,
+   0.709,
+   0.648,
+   0.522,
+   0.778,
+   0.706,
+   0.664,
+   0.669,
+   0.528,
+   0.533,
+   0.662,
+   0.582,
+   0.615,
+   0.69,
+   0.613,
+   0.602,
+   0.55,
+   0.525,
+   0.634,
+   0.687,
+   0.696,
+   0.647,
+   0.716,
+   0.749,
+   0.563,
+   0.729,
+   0.543,
+   0.643,
+   0.672,
+   0.555,
+   0.71,
+   0.79,
+   0.566,
+   0.658,
+   0.419,
+   0.509,
+   0.435
+  ],
+  "insufficient": [
+   0.59,
+   0.451,
+   0.698,
+   0.581,
+   0.611,
+   0.674,
+   0.49,
+   0.582
+  ],
+  "unrelated": [
+   0.316,
+   0.34,
+   0.322,
+   0.328,
+   0.468,
+   0.332,
+   0.291,
+   0.388,
+   0.496,
+   0.359,
+   0.344,
+   0.469,
+   0.448,
+   0.334
+  ]
+ },
+ "questions": [
+  {
+   "id": "S01",
+   "category": "direct",
+   "answerable": true,
+   "question": "What does N-way k-shot mean in few-shot learning?",
+   "overview": false,
+   "top_score": 0.667,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.667
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.633
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.57
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.564
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.667,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.633,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.57,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.564,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "category": "direct",
+   "answerable": true,
+   "question": "What accuracy do the best few-shot models reach on miniImageNet for 5-way 5-shot tasks?",
+   "overview": false,
+   "top_score": 0.692,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.692
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.573
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.571
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.569
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.692,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.573,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.571,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.569,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "category": "direct",
+   "answerable": true,
+   "question": "What are the two types of uncertainty in machine learning described in the handbook?",
+   "overview": false,
+   "top_score": 0.709,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 30,
+     "score": 0.709
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.609
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 30,
+     "score": 0.585
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.537
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 30,
+     "score": 0.709,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.537,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.609,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 30,
+     "score": 0.585,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "S04",
+   "category": "direct",
+   "answerable": true,
+   "question": "Which Python library implements most traditional machine learning approaches?",
+   "overview": false,
+   "top_score": 0.648,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.648
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.57
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.555
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.535
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.648,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.555,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 24,
+     "score": 0.505,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.57,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "category": "direct",
+   "answerable": true,
+   "question": "What is domain adaptation?",
+   "overview": false,
+   "top_score": 0.522,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.522
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.522,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.481,
+     "match": "keyword"
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "category": "direct",
+   "answerable": true,
+   "question": "What assumptions must data satisfy for semi-supervised learning to be effective?",
+   "overview": false,
+   "top_score": 0.778,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 24,
+     "score": 0.778
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 24,
+     "score": 0.746
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 24,
+     "score": 0.669
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 27,
+     "score": 0.648
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 24,
+     "score": 0.779,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 24,
+     "score": 0.746,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 24,
+     "score": 0.669,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 23,
+     "score": 0.64,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "S07",
+   "category": "direct",
+   "answerable": true,
+   "question": "What is the purpose of the query strategy in active learning?",
+   "overview": false,
+   "top_score": 0.706,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.706
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.545
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.542
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.504
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.706,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.545,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.542,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.504,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "category": "direct",
+   "answerable": true,
+   "question": "How much did context injection improve classification accuracy in the audio classification example?",
+   "overview": false,
+   "top_score": 0.664,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 31,
+     "score": 0.664
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 31,
+     "score": 0.643
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 31,
+     "score": 0.595
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.506
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 31,
+     "score": 0.664,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 31,
+     "score": 0.643,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 31,
+     "score": 0.595,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.506,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "S09",
+   "category": "direct",
+   "answerable": true,
+   "question": "Which game engines can be used to simulate imagery for training data?",
+   "overview": false,
+   "top_score": 0.669,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.669
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.646
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.535
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 19,
+     "score": 0.527
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.669,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.646,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.525,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 36,
+     "score": 0.502,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "category": "direct",
+   "answerable": true,
+   "question": "What is technology readiness level 3?",
+   "overview": false,
+   "top_score": 0.528,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 34,
+     "score": 0.528
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 34,
+     "score": 0.528,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 4,
+     "score": 0.398,
+     "match": "keyword"
+    }
+   ]
+  },
+  {
+   "id": "S11",
+   "category": "direct",
+   "answerable": true,
+   "question": "What is the Delta-Encoder?",
+   "overview": false,
+   "top_score": 0.533,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.533
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.533,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 36,
+     "score": 0.426,
+     "match": "keyword"
+    }
+   ]
+  },
+  {
+   "id": "S12",
+   "category": "direct",
+   "answerable": true,
+   "question": "Roughly how many examples per class do deep neural networks need?",
+   "overview": false,
+   "top_score": 0.662,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.662
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.587
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.582
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.565
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.662,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.556,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.587,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.56,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "S13",
+   "category": "direct",
+   "answerable": true,
+   "question": "What email address should I contact for more information about the limited data approaches?",
+   "overview": false,
+   "top_score": 0.582,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 37,
+     "score": 0.582
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.517
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.512
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.51
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 37,
+     "score": 0.582,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 37,
+     "score": 0.502,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.512,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.51,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "P01",
+   "category": "paraphrase",
+   "answerable": true,
+   "question": "How can I create more training images when I only have a few?",
+   "overview": false,
+   "top_score": 0.615,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.615
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.555
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 11,
+     "score": 0.547
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.546
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.536,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.53,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.523,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.615,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "P02",
+   "category": "paraphrase",
+   "answerable": true,
+   "question": "In what ways is machine learning with little data inspired by how infants learn?",
+   "overview": false,
+   "top_score": 0.69,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 6,
+     "score": 0.69
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 6,
+     "score": 0.658
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 36,
+     "score": 0.569
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 4,
+     "score": 0.563
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 6,
+     "score": 0.69,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 6,
+     "score": 0.658,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 20,
+     "score": 0.561,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 4,
+     "score": 0.563,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "P03",
+   "category": "paraphrase",
+   "answerable": true,
+   "question": "What happens when a network is trained on too little data and memorises it?",
+   "overview": false,
+   "top_score": 0.613,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.613
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.586
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.585
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.572
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.572,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.585,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.566,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.613,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "P04",
+   "category": "paraphrase",
+   "answerable": true,
+   "question": "Can I classify objects when I have no labelled examples, only descriptions of them?",
+   "overview": false,
+   "top_score": 0.602,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 9,
+     "score": 0.602
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 23,
+     "score": 0.569
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 9,
+     "score": 0.563
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 21,
+     "score": 0.56
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 9,
+     "score": 0.602,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 20,
+     "score": 0.557,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.551,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 14,
+     "score": 0.551,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "P05",
+   "category": "paraphrase",
+   "answerable": true,
+   "question": "How can I reuse the early layers of a pretrained network for a new task?",
+   "overview": false,
+   "top_score": 0.55,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.55
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.546
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.523
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.508
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.546,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.55,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.523,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.508,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "P06",
+   "category": "paraphrase",
+   "answerable": true,
+   "question": "Which techniques choose the most useful samples for a person to annotate?",
+   "overview": false,
+   "top_score": 0.525,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.525
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 14,
+     "score": 0.515
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 11,
+     "score": 0.513
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.508
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.525,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 26,
+     "score": 0.506,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 14,
+     "score": 0.515,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 11,
+     "score": 0.513,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "P07",
+   "category": "paraphrase",
+   "answerable": true,
+   "question": "Why can a simple decision tree sometimes beat a deep network?",
+   "overview": false,
+   "top_score": 0.634,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.634
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.599
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.569
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.564
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.634,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.599,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.569,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.564,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "M01",
+   "category": "multi_passage",
+   "answerable": true,
+   "question": "Compare transfer learning with few-shot learning.",
+   "overview": false,
+   "top_score": 0.687,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.687
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.67
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.668
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.657
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.687,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.67,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 36,
+     "score": 0.642,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.668,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "M02",
+   "category": "multi_passage",
+   "answerable": true,
+   "question": "List the types of meta-learning and give example few-shot methods for each.",
+   "overview": false,
+   "top_score": 0.696,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.696
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.684
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.647
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 4,
+     "score": 0.641
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.696,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.647,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.684,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 13,
+     "score": 0.626,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "M03",
+   "category": "multi_passage",
+   "answerable": true,
+   "question": "What are the model refinement techniques, and which of them create extra training data?",
+   "overview": false,
+   "top_score": 0.647,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.647
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.633
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.612
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.591
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.647,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.633,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.591,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.612,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "M04",
+   "category": "multi_passage",
+   "answerable": true,
+   "question": "What challenges do meta-learning approaches face for few-shot learning, segmentation and reinforcement learning?",
+   "overview": false,
+   "top_score": 0.716,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 18,
+     "score": 0.716
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 19,
+     "score": 0.694
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.675
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.673
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 18,
+     "score": 0.716,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 17,
+     "score": 0.673,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 19,
+     "score": 0.694,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 4,
+     "score": 0.638,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "I01",
+   "category": "insufficient",
+   "answerable": false,
+   "question": "How many GPUs are needed to train a meta-learner?",
+   "overview": false,
+   "top_score": 0.59,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 19,
+     "score": 0.59
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 19,
+     "score": 0.586
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 13,
+     "score": 0.584
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 13,
+     "score": 0.572
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 19,
+     "score": 0.586,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 13,
+     "score": 0.584,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 19,
+     "score": 0.59,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.567,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "I02",
+   "category": "insufficient",
+   "answerable": false,
+   "question": "What is the labelling cost per image according to the handbook?",
+   "overview": false,
+   "top_score": 0.451,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "I03",
+   "category": "insufficient",
+   "answerable": false,
+   "question": "What accuracy does zero-shot learning achieve on the ImageNet dataset?",
+   "overview": false,
+   "top_score": 0.698,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 10,
+     "score": 0.698
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 10,
+     "score": 0.625
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 10,
+     "score": 0.615
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.599
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 10,
+     "score": 0.698,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 10,
+     "score": 0.615,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.599,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 10,
+     "score": 0.625,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "I04",
+   "category": "insufficient",
+   "answerable": false,
+   "question": "Which single neural network architecture does the handbook recommend for production few-shot learning?",
+   "overview": false,
+   "top_score": 0.581,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.581
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.573
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.562
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 36,
+     "score": 0.549
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.581,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.573,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 36,
+     "score": 0.549,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.562,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "U01",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "What is the capital of France?",
+   "overview": false,
+   "top_score": 0.316,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U02",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "How do I bake sourdough bread?",
+   "overview": false,
+   "top_score": 0.34,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U03",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "Who won the 2018 FIFA World Cup?",
+   "overview": false,
+   "top_score": 0.322,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "D01",
+   "category": "multi_doc",
+   "answerable": true,
+   "question": "How long does a full charge of the AcmeBot take?",
+   "overview": false,
+   "top_score": 0.749,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.749
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.608
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.523
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.75,
+     "match": "semantic"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.608,
+     "match": "semantic"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.523,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "D02",
+   "category": "multi_doc",
+   "answerable": true,
+   "question": "What does error E04 mean on the vacuum?",
+   "overview": false,
+   "top_score": 0.563,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.563
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.563,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "D03",
+   "category": "multi_doc",
+   "answerable": true,
+   "question": "How often should I change the HEPA filter?",
+   "overview": false,
+   "top_score": 0.729,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 3,
+     "score": 0.729
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 3,
+     "score": 0.729,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "D04",
+   "category": "multi_doc",
+   "answerable": true,
+   "question": "Which Wi-Fi band does the robot support?",
+   "overview": false,
+   "top_score": 0.543,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.543
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.543,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "D05",
+   "category": "multi_doc",
+   "answerable": true,
+   "question": "How long is the battery covered by the warranty?",
+   "overview": false,
+   "top_score": 0.643,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.643
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.579
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.643,
+     "match": "semantic"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.579,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "D06",
+   "category": "multi_doc",
+   "answerable": true,
+   "question": "Can I use the robot on wet floors?",
+   "overview": false,
+   "top_score": 0.672,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.672
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.672,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "D07",
+   "category": "multi_doc",
+   "answerable": false,
+   "question": "Can the AcmeBot X1 be controlled with Alexa or Google Assistant?",
+   "overview": false,
+   "top_score": 0.611,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.611
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.577
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.559
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.611,
+     "match": "semantic"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.577,
+     "match": "semantic"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.559,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "B01",
+   "category": "broad",
+   "answerable": true,
+   "question": "What is this document about?",
+   "overview": true,
+   "top_score": 0.549,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 37,
+     "score": 0.549
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 1,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 9,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 22,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 27,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.0,
+     "match": "overview"
+    }
+   ]
+  },
+  {
+   "id": "B02",
+   "category": "broad",
+   "answerable": true,
+   "question": "What is this document about?",
+   "overview": true,
+   "top_score": 0.353,
+   "semantic_gated": [],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 3,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.0,
+     "match": "overview"
+    }
+   ]
+  },
+  {
+   "id": "B03",
+   "category": "broad",
+   "answerable": true,
+   "question": "Summarise the key points",
+   "overview": true,
+   "top_score": 0.402,
+   "semantic_gated": [],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 1,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 9,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 22,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 27,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.0,
+     "match": "overview"
+    }
+   ]
+  },
+  {
+   "id": "B04",
+   "category": "broad",
+   "answerable": true,
+   "question": "Give me a short overview of this manual",
+   "overview": true,
+   "top_score": 0.488,
+   "semantic_gated": [],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 3,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.0,
+     "match": "overview"
+    }
+   ]
+  },
+  {
+   "id": "B05",
+   "category": "broad",
+   "answerable": true,
+   "question": "What are the main topics covered in this report?",
+   "overview": true,
+   "top_score": 0.455,
+   "semantic_gated": [],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 1,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 9,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 15,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 22,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 27,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.0,
+     "match": "overview"
+    }
+   ]
+  },
+  {
+   "id": "B06",
+   "category": "broad",
+   "answerable": true,
+   "question": "tl;dr",
+   "overview": true,
+   "top_score": 0.309,
+   "semantic_gated": [],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 3,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.0,
+     "match": "overview"
+    }
+   ]
+  },
+  {
+   "id": "B07",
+   "category": "broad",
+   "answerable": true,
+   "question": "What challenges or limitations are mentioned?",
+   "overview": false,
+   "top_score": 0.555,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 19,
+     "score": 0.555
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 3,
+     "score": 0.549
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 18,
+     "score": 0.529
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.527
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 19,
+     "score": 0.555,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 16,
+     "score": 0.52,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 18,
+     "score": 0.529,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 24,
+     "score": 0.507,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "F01",
+   "category": "follow_up",
+   "answerable": true,
+   "question": "What types of query strategy does active learning use?",
+   "overview": false,
+   "top_score": 0.71,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.71
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.584
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.551
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.512
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.71,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.584,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.551,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 23,
+     "score": 0.506,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "F02",
+   "category": "follow_up",
+   "answerable": true,
+   "question": "How long does the AcmeBot X1 run on a full charge?",
+   "overview": false,
+   "top_score": 0.79,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.79
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.673
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.609
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.79,
+     "match": "semantic"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.673,
+     "match": "semantic"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.609,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "F03",
+   "category": "follow_up",
+   "answerable": true,
+   "question": "What does error E07 mean?",
+   "overview": false,
+   "top_score": 0.566,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.566
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.566,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "F04",
+   "category": "follow_up",
+   "answerable": true,
+   "question": "When is data augmentation not sufficient?",
+   "overview": false,
+   "top_score": 0.658,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.658
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.658
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 11,
+     "score": 0.56
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 5,
+     "score": 0.538
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.658,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.658,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.533,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 32,
+     "score": 0.511,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "K01",
+   "category": "exact_term",
+   "answerable": true,
+   "question": "E07",
+   "overview": false,
+   "top_score": 0.419,
+   "semantic_gated": [],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.419,
+     "match": "keyword"
+    }
+   ]
+  },
+  {
+   "id": "K02",
+   "category": "exact_term",
+   "answerable": true,
+   "question": "What is Big Transfer (BiT)?",
+   "overview": false,
+   "top_score": 0.509,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 36,
+     "score": 0.509
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 36,
+     "score": 0.509,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "K03",
+   "category": "exact_term",
+   "answerable": true,
+   "question": "Which approach is linked to Challenger 2?",
+   "overview": false,
+   "top_score": 0.435,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "I05",
+   "category": "insufficient",
+   "answerable": false,
+   "question": "How much does the AcmeBot X1 cost?",
+   "overview": false,
+   "top_score": 0.674,
+   "semantic_gated": [
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.674
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.615
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.608
+    }
+   ],
+   "app": [
+    {
+     "doc": "manual.pdf",
+     "page": 2,
+     "score": 0.674,
+     "match": "semantic"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 1,
+     "score": 0.608,
+     "match": "semantic"
+    },
+    {
+     "doc": "manual.pdf",
+     "page": 4,
+     "score": 0.615,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "I06",
+   "category": "insufficient",
+   "answerable": false,
+   "question": "Who is the CEO of the company that makes the AcmeBot?",
+   "overview": false,
+   "top_score": 0.49,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "I07",
+   "category": "insufficient",
+   "answerable": false,
+   "question": "What learning rate does the handbook recommend for transfer learning?",
+   "overview": false,
+   "top_score": 0.582,
+   "semantic_gated": [
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.582
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.578
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.542
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 28,
+     "score": 0.535
+    }
+   ],
+   "app": [
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.578,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.582,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 29,
+     "score": 0.542,
+     "match": "semantic"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 25,
+     "score": 0.535,
+     "match": "semantic"
+    }
+   ]
+  },
+  {
+   "id": "U04",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "What is a good recipe for chicken curry?",
+   "overview": false,
+   "top_score": 0.328,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U05",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "How do I change a flat tyre?",
+   "overview": false,
+   "top_score": 0.468,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U06",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "What is the boiling point of water at sea level?",
+   "overview": false,
+   "top_score": 0.332,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U07",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "Who wrote Pride and Prejudice?",
+   "overview": false,
+   "top_score": 0.291,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U08",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "What is the current price of Bitcoin?",
+   "overview": false,
+   "top_score": 0.388,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U09",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "How do I apply for a UK passport?",
+   "overview": false,
+   "top_score": 0.496,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U10",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "What are the symptoms of flu?",
+   "overview": false,
+   "top_score": 0.359,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U11",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "Which planet is closest to the sun?",
+   "overview": false,
+   "top_score": 0.344,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U12",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "How do I file my tax return?",
+   "overview": false,
+   "top_score": 0.469,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U13",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "Tell me a joke about cats",
+   "overview": false,
+   "top_score": 0.448,
+   "semantic_gated": [],
+   "app": []
+  },
+  {
+   "id": "U14",
+   "category": "unrelated",
+   "answerable": false,
+   "question": "Write a poem about the sea",
+   "overview": false,
+   "top_score": 0.334,
+   "semantic_gated": [],
+   "app": []
+  }
+ ]
+}

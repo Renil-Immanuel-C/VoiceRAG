@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import json
-import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import sample_report
 from voicerag.config import Settings
-from voicerag.embeddings import OllamaEmbedder
+from voicerag.embeddings import ApiEmbedder, make_embedder
 from voicerag.pipeline import index_pdf
 from voicerag.vector_store import VectorStore
 
@@ -22,41 +21,47 @@ RESULTS = ROOT / "evaluation" / "results"
 class Question:
     id: str
     category: str
-    doc: str
     question: str
     relevant: frozenset  # {(doc_name, page), ...}
     answerable: bool
     keywords: list
+    standalone: str  # the question as it should read without the conversation
+    scope: str = ""  # search only this document, as if selected under "Search in"
+    history: list = field(default_factory=list)  # earlier turns, for follow-up questions
 
 
 def load_questions() -> list[Question]:
     raw = json.loads((ROOT / "evaluation" / "dataset.json").read_text(encoding="utf-8"))
-    out = []
-    for q in raw["questions"]:
-        out.append(
-            Question(
-                id=q["id"],
-                category=q["category"],
-                doc=q["doc"],
-                question=q["question"],
-                relevant=frozenset((q["doc"], p) for p in q["relevant_pages"]),
-                answerable=q.get("answerable", True),
-                keywords=q.get("keywords", []),
-            )
+    return [
+        Question(
+            id=q["id"],
+            category=q["category"],
+            question=q["question"],
+            relevant=frozenset((q["doc"], p) for p in q["relevant_pages"]),
+            answerable=q.get("answerable", True),
+            keywords=q.get("keywords", []),
+            standalone=q.get("standalone", q["question"]),
+            scope=q.get("scope", ""),
+            history=q.get("history", []),
         )
-    return out
+        for q in raw["questions"]
+    ]
 
 
-def build_index(chunk_size: int, overlap: int, name: str) -> tuple[VectorStore, OllamaEmbedder, Settings]:
-    """Index both evaluation PDFs into data/eval/<name> (kept out of your real store)."""
+def slug(model: str) -> str:
+    """File-name-safe model name."""
+    return model.strip("@").replace("/", "_").replace(":", "_")
+
+
+def build_index() -> tuple[VectorStore, ApiEmbedder, Settings, dict[str, str]]:
+    """Index both evaluation PDFs with the configured embedding model. Also returns {file name: document id}.
+
+    The index is kept in data/eval/ (gitignored) so repeated runs don't spend the embedding quota again.
+    """
     sample_report.require()  # the public report is not in the repo; see evaluation/sample_report.py
-    cfg = Settings(chunk_size=chunk_size, chunk_overlap=overlap, data_dir=ROOT / "data" / "eval" / name)
-    embedder = OllamaEmbedder(cfg.embed_model, cfg.ollama_host)
-    store = VectorStore(cfg.chroma_dir)
+    cfg = replace(Settings.from_env(), chunk_size=800, chunk_overlap=150)
+    embedder = make_embedder(cfg)
+    store = VectorStore(cfg.embed_model, ROOT / "data" / "eval" / slug(cfg.embed_model), name="evaluation")
     for pdf in PDFS:
         index_pdf(pdf, cfg, embedder, store)  # skipped automatically if already indexed
-    return store, embedder, cfg
-
-
-def tokenize(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9@._-]+", text.lower())
+    return store, embedder, cfg, {d.doc_name: d.doc_id for d in store.list_documents()}

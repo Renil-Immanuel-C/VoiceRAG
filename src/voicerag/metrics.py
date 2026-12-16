@@ -31,11 +31,15 @@ def reciprocal_rank(ranked: list[Page], relevant: set[Page]) -> float:
     return 0.0
 
 
+# Typographic characters some models write where a person would type plain ones.
+_PLAIN = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u00a0": " ", "\u202f": " ", "\u00d7": "x"})
+
+
 def keyword_correct(answer: str, groups: list[list[str]]) -> bool:
     """Crude correctness check: every group must have at least one alternative
     present (case-insensitive). Cheap and deterministic, but it can both miss
     correct paraphrases and accept answers that merely mention the words."""
-    text = answer.lower()
+    text = answer.translate(_PLAIN).replace(" %", "%").lower()
     return all(any(alt.lower() in text for alt in group) for group in groups)
 
 

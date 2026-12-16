@@ -1,5 +1,18 @@
+import os
+
 import pymupdf
 import pytest
+
+from voicerag import config
+
+
+@pytest.fixture(autouse=True)
+def no_real_credentials(tmp_path, monkeypatch):
+    """Keep tests offline: ignore the developer's .env file, keys and settings."""
+    monkeypatch.setattr(config, "ENV_FILE", tmp_path / "no.env")
+    for name in list(os.environ):
+        if name.startswith(("VOICERAG_", "GROQ_", "CLOUDFLARE_")):
+            monkeypatch.delenv(name)
 
 
 @pytest.fixture
