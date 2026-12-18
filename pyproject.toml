@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voicerag"
-version = "0.1.0"
+dynamic = ["version"]  # read from the VERSION file, the only place the number is written
 description = "Voice-enabled question answering over PDF documents, with verified page citations"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -26,6 +26,9 @@ dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { file = "VERSION" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

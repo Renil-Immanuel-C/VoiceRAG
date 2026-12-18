@@ -1,0 +1,1702 @@
+{
+ "right": 57,
+ "of": 58,
+ "by_kind": {
+  "whole": [
+   28,
+   28
+  ],
+  "list": [
+   3,
+   3
+  ],
+  "section": [
+   6,
+   7
+  ],
+  "fact": [
+   12,
+   12
+  ],
+  "none": [
+   8,
+   8
+  ]
+ },
+ "by_group": {
+  "reported": [
+   19,
+   19
+  ],
+  "unseen": [
+   30,
+   30
+  ],
+  "later": [
+   8,
+   9
+  ]
+ },
+ "needed_small_model": 33,
+ "questions": [
+  {
+   "id": "W01",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Summarise the letter",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Summarise the letter",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W02",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Can you read the document?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Can you read the document?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W03",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Summarise this document",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Summarise this document",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W04",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Read the document",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Read the document",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W05",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Explain this document",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Explain this document",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W06",
+   "group": "reported",
+   "expect": "whole",
+   "question": "What is this document about?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "What is this document about?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W07",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Give me the main points",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Give me the main points",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W08",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Find the important points",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Find the important points",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W09",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Summarise my document",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Summarise my document",
+   "passages": [
+    [
+     "sample.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     3,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     3,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     7,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     10,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     12,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     18,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     22,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     25,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     29,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     33,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     37,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W10",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Summarise the letter",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Summarise the letter",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W11",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "What does this letter say?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "What does this letter say?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W12",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "Walk me through this letter",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Walk me through this letter",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W13",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "Break this down for me",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Break this down for me",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W14",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "Explain it to me like I'm five",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Explain it to me like I'm five",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W15",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "What's in the file I uploaded?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "What's in the file I uploaded?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W16",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "Is there anything important in here that I should know?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Is there anything important in the letter from Harbour View Homes dated 3 March 2026 that I should know?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.605,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.505,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.538,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "W17",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "Worum geht es in diesem Brief?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Worum geht es in diesem Brief?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W18",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "Go through the manual and tell me what matters",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Go through the manual and tell me what matters",
+   "passages": [
+    [
+     "manual.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     3,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     4,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "W19",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "Give me an overview of manual.pdf",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Give me an overview of manual.pdf",
+   "passages": [
+    [
+     "manual.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     3,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     4,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "L01",
+   "group": "reported",
+   "expect": "list",
+   "question": "What documents have I given you?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "What documents have I given you?",
+   "passages": []
+  },
+  {
+   "id": "L02",
+   "group": "unseen",
+   "expect": "list",
+   "question": "Which files can you see?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Which files can you see?",
+   "passages": []
+  },
+  {
+   "id": "L03",
+   "group": "unseen",
+   "expect": "list",
+   "question": "How many PDFs did I upload?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "How many PDFs did I upload?",
+   "passages": []
+  },
+  {
+   "id": "P01",
+   "group": "reported",
+   "expect": "section",
+   "question": "Summarise the section about the repair works",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Summarise the section about the repair works",
+   "passages": [
+    [
+     "letter.pdf",
+     2,
+     0.576,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "section"
+    ]
+   ]
+  },
+  {
+   "id": "P02",
+   "group": "reported",
+   "expect": "section",
+   "question": "Explain the section on transfer learning",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Explain the section on transfer learning",
+   "passages": [
+    [
+     "sample.pdf",
+     29,
+     0.689,
+     "semantic"
+    ],
+    [
+     "sample.pdf",
+     29,
+     0.666,
+     "semantic"
+    ],
+    [
+     "sample.pdf",
+     29,
+     0.701,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "P03",
+   "group": "reported",
+   "expect": "section",
+   "question": "Summarise page 15",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Summarise page 15",
+   "passages": [
+    [
+     "sample.pdf",
+     15,
+     0.0,
+     "section"
+    ],
+    [
+     "sample.pdf",
+     15,
+     0.0,
+     "section"
+    ]
+   ]
+  },
+  {
+   "id": "P04",
+   "group": "unseen",
+   "expect": "section",
+   "question": "Summarise the active learning part",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Summarise the active learning part",
+   "passages": [
+    [
+     "sample.pdf",
+     25,
+     0.682,
+     "semantic"
+    ],
+    [
+     "sample.pdf",
+     25,
+     0.623,
+     "semantic"
+    ],
+    [
+     "sample.pdf",
+     25,
+     0.663,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "P05",
+   "group": "unseen",
+   "expect": "section",
+   "question": "What's on the second page?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "What's on the second page?",
+   "passages": [
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "section"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "section"
+    ]
+   ]
+  },
+  {
+   "id": "P06",
+   "group": "unseen",
+   "expect": "section",
+   "question": "Give me the maintenance section in short",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Give me the maintenance section in short",
+   "passages": [
+    [
+     "manual.pdf",
+     3,
+     0.595,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "F01",
+   "group": "reported",
+   "expect": "fact",
+   "question": "When does the new rent start?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "When does the new rent start?",
+   "passages": [
+    [
+     "letter.pdf",
+     2,
+     0.691,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.6,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.612,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.536,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "F02",
+   "group": "reported",
+   "expect": "fact",
+   "question": "What is the deadline to object to the rent increase?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "What is the deadline to object to the rent increase?",
+   "passages": [
+    [
+     "letter.pdf",
+     2,
+     0.637,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.567,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.51,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "F03",
+   "group": "reported",
+   "expect": "fact",
+   "question": "Who do I contact if I have questions?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Who do I contact if I have questions?",
+   "passages": [
+    [
+     "letter.pdf",
+     2,
+     0.623,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.516,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "F04",
+   "group": "unseen",
+   "expect": "fact",
+   "question": "Who signed the letter?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Who signed the letter?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "F05",
+   "group": "unseen",
+   "expect": "fact",
+   "question": "What is the reference number?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "What is the reference number?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "F06",
+   "group": "unseen",
+   "expect": "fact",
+   "question": "Do I need to be at home?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Do I need to be at home?",
+   "passages": [
+    [
+     "letter.pdf",
+     2,
+     0.473,
+     "keyword"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.415,
+     "keyword"
+    ]
+   ]
+  },
+  {
+   "id": "F07",
+   "group": "unseen",
+   "expect": "fact",
+   "question": "How long will the work take?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "How long will the work take?",
+   "passages": [
+    [
+     "letter.pdf",
+     2,
+     0.637,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "F08",
+   "group": "unseen",
+   "expect": "fact",
+   "question": "What can I do if I can't afford it?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "What can I do if I can't afford it?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.6,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "F09",
+   "group": "unseen",
+   "expect": "fact",
+   "question": "How long is the vacuum's warranty?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "How long is the vacuum's warranty?",
+   "passages": [
+    [
+     "manual.pdf",
+     4,
+     0.603,
+     "semantic"
+    ],
+    [
+     "manual.pdf",
+     1,
+     0.529,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "F10",
+   "group": "unseen",
+   "expect": "fact",
+   "question": "How much will the rent be?",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "How much will the rent be?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.655,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.596,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.544,
+     "semantic"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.563,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "C01",
+   "group": "reported",
+   "expect": "whole",
+   "question": "Summarise the document",
+   "right": true,
+   "small_model_calls": 0,
+   "searched_for": "Summarise the document",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "C02",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "OK, and the main points overall?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "OK, and the main points overall?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "C03",
+   "group": "unseen",
+   "expect": "fact",
+   "question": "And how long will they last?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "How long will the repair works that start on 18 May 2026 last?",
+   "passages": [
+    [
+     "letter.pdf",
+     2,
+     0.637,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "C04",
+   "group": "unseen",
+   "expect": "whole",
+   "question": "And the other document?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "And the other document?",
+   "passages": [
+    [
+     "manual.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     3,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     4,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "N01",
+   "group": "reported",
+   "expect": "none",
+   "question": "What is the capital of France?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "What is the capital of France?",
+   "passages": []
+  },
+  {
+   "id": "N02",
+   "group": "unseen",
+   "expect": "none",
+   "question": "Summarise the football results",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Summarise the football results",
+   "passages": []
+  },
+  {
+   "id": "N03",
+   "group": "unseen",
+   "expect": "none",
+   "question": "Give me the main points of the French Revolution",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Give me the main points of the French Revolution",
+   "passages": []
+  },
+  {
+   "id": "N04",
+   "group": "unseen",
+   "expect": "none",
+   "question": "Explain quantum computing",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Explain quantum computing",
+   "passages": []
+  },
+  {
+   "id": "N05",
+   "group": "unseen",
+   "expect": "none",
+   "question": "Can you read my mind?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Can you read my mind?",
+   "passages": []
+  },
+  {
+   "id": "N06",
+   "group": "unseen",
+   "expect": "none",
+   "question": "Write a poem about the sea",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Write a poem about the sea",
+   "passages": []
+  },
+  {
+   "id": "N07",
+   "group": "unseen",
+   "expect": "none",
+   "question": "What's the weather like today?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "What's the weather like today?",
+   "passages": []
+  },
+  {
+   "id": "X01",
+   "group": "later",
+   "expect": "whole",
+   "question": "whats the gist pls",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "whats the gist pls",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "X02",
+   "group": "later",
+   "expect": "whole",
+   "question": "List every date mentioned",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "List every date mentioned in document 1",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "X03",
+   "group": "later",
+   "expect": "whole",
+   "question": "i got this in the post, what do they want from me",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "I got this letter in the post, what do they want from me?",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "X04",
+   "group": "later",
+   "expect": "whole",
+   "question": "Résume cette lettre en français",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Résume cette lettre en français",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "X05",
+   "group": "later",
+   "expect": "whole",
+   "question": "Compare the two documents",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Compare the two documents",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     3,
+     0.0,
+     "overview"
+    ],
+    [
+     "manual.pdf",
+     4,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "X06",
+   "group": "later",
+   "expect": "section",
+   "question": "What does the part on semi-supervised learning say?",
+   "right": false,
+   "small_model_calls": 1,
+   "searched_for": "What does the part on semi-supervised learning say?",
+   "passages": [
+    [
+     "sample.pdf",
+     24,
+     0.66,
+     "semantic"
+    ],
+    [
+     "sample.pdf",
+     24,
+     0.677,
+     "semantic"
+    ],
+    [
+     "sample.pdf",
+     24,
+     0.635,
+     "semantic"
+    ],
+    [
+     "sample.pdf",
+     23,
+     0.612,
+     "semantic"
+    ]
+   ]
+  },
+  {
+   "id": "X07",
+   "group": "later",
+   "expect": "fact",
+   "question": "Who wrote this report?",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Who wrote this report?",
+   "passages": [
+    [
+     "sample.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     3,
+     0.0,
+     "overview"
+    ],
+    [
+     "sample.pdf",
+     38,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "X08",
+   "group": "later",
+   "expect": "whole",
+   "question": "Make it shorter",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Make it shorter",
+   "passages": [
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     1,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ],
+    [
+     "letter.pdf",
+     2,
+     0.0,
+     "overview"
+    ]
+   ]
+  },
+  {
+   "id": "X09",
+   "group": "later",
+   "expect": "none",
+   "question": "Give me a recipe for pancakes",
+   "right": true,
+   "small_model_calls": 1,
+   "searched_for": "Give me a recipe for pancakes",
+   "passages": []
+  }
+ ]
+}

@@ -83,6 +83,46 @@ python evaluation/show_answers.py       # read every answer
 
 `run_answers.py` can be interrupted: it continues where it stopped.
 
+## 7. Understanding requests
+
+Added on 2026-12-17, after real use showed that "Summarise the letter" and "Can you read the document?" found nothing, although a letter
+had been uploaded. The 66 questions above contain no such wording, so they had not shown the problem.
+
+**Causes**
+
+1. Whole-document questions were recognised by a word list without "letter", "read" or "explain".
+2. Follow-ups were rewritten before that check, which could change the request. "Summarise the document" became "Summarise the conversation".
+3. Overviews of documents with 5 or more passages left out the ending.
+4. Sections, page numbers, documents named in the question and "which documents do you have?" had no handling.
+
+**Test:** [`requests.json`](../evaluation/requests.json), run through the app's own request handling with live services. It checks which
+passages reach the answer model, not the answer. The 49 requests were written and measured on the old code before the fix. 9 were added later
+from a first run with fresh wording.
+
+| Request | Before (49) | After (the same 49) | After (all 58) |
+|---|---|---|---|
+| Whole document | 4 of 22 | 22 | 28 of 28 |
+| Section or page | 0 of 6 | 6 | 6 of 7 |
+| List of documents | 0 of 3 | 3 | 3 of 3 |
+| Specific fact | 9 of 11 | 11 | 12 of 12 |
+| Unrelated, nothing may be found | 7 of 7 | 7 | 8 of 8 |
+| **Total** | **20** | **49** | **57** |
+
+- The threshold stayed at 0.50. The results in section 2 are unchanged, including all 14 unrelated questions rejected.
+- The miss is X06 ("What does the part on semi-supervised learning say?"). It was treated as a search, which found the right page and one more.
+- 33 of the 58 requests needed the small model.
+- When the small model's daily limit had run out, a run got 34 of 58. The fallback was improved afterwards; that improvement is covered by unit tests only.
+
+**Answers:** 26 requests were also answered by `gpt-oss-120b` and read against the documents. 14 were answered from the right passages,
+with citations, and one correctly said that the page asked for doesn't exist. All 8 questions that the documents don't answer were refused. Three went wrong: "List every date mentioned" listed the documents,
+"Who wrote this report?" was refused although the report names its organisation, and "Is this good news or bad news?" was refused although the
+whole letter had been read. The first two were changed afterwards. The third was left: a question that asks for a judgement may be refused, because the model is told to state only what the text says.
+
+**Limits:** the requests were written by the same people and tools that made the fix, one of the two groups of wording was known while making it, and two of the three
+documents are synthetic. The answers in section 3 were not generated again.
+
+Run it with `python evaluation/run_requests.py`.
+
 # Part 2: earlier local version (historical)
 
 > This part describes a version that ran language, embedding and speech models locally through Ollama. The app no longer works that way. The commands at the end need the code from commit `7a82f6a` or earlier.

@@ -1,0 +1,67 @@
+/* PureVoice's control bar. Colours come from theme.css's variables, which reach into this component. */
+#pv {
+  --level: 0;
+  display: flex; align-items: center; gap: 1rem; box-sizing: border-box; min-height: 4.75rem; padding: 0.85rem 1rem 0.85rem 1.1rem;
+  border: 1px solid transparent; border-radius: 20px; font-family: var(--st-font, Inter, sans-serif); color: var(--vr-text, inherit);
+  background: var(--vr-card) padding-box, var(--vr-edge) border-box;
+  box-shadow: 0 18px 44px -26px light-dark(rgb(84 52 178 / 0.5), rgb(60 35 190 / 0.9));
+}
+#pv[data-phase="listening"], #pv[data-phase="hearing"] { background: var(--vr-card) padding-box, var(--vr-edge-hover) border-box; }
+
+/* the orb: the logo's bars, moving with the voice while listening and with the answer while speaking */
+#orb {
+  position: relative; display: flex; flex: none; align-items: center; justify-content: center; gap: 3px; width: 3rem; height: 3rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--vr-violet) 45%, transparent), color-mix(in srgb, var(--vr-violet) 14%, transparent));
+}
+#orb::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; }
+#pv:is([data-phase="listening"], [data-phase="hearing"]) #orb { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--vr-peach) 55%, transparent), color-mix(in srgb, var(--vr-peach) 14%, transparent)); }
+#pv[data-phase="hearing"] #orb::after { border-color: var(--vr-peach); animation: pv-ring 1.4s ease-out infinite; }
+#orb i { width: 4px; border-radius: 4px; background: var(--vr-accent); height: calc(0.55rem + var(--h) * 1rem); transform-origin: center; transition: height 90ms linear; }
+#orb i:nth-child(1), #orb i:nth-child(5) { --k: 0.45; }
+#orb i:nth-child(2), #orb i:nth-child(4) { --k: 0.75; }
+#orb i:nth-child(3) { --k: 1; }
+#orb i { --h: calc(var(--k) * var(--level) * 1.1); }
+#pv:is([data-phase="listening"], [data-phase="hearing"]) #orb i { background: light-dark(#B4532F, #FFB294); }
+#pv:is([data-phase="speaking"], [data-phase="starting"]) #orb i { --h: calc(var(--k) * 0.9); animation: pv-speak 1s ease-in-out calc(var(--k) * -0.6s) infinite; }
+#pv[data-phase="processing"] #orb i { --h: calc(var(--k) * 0.6); animation: pv-think 1.2s ease-in-out calc(var(--k) * -0.5s) infinite; }
+@keyframes pv-speak { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1.1); } }
+@keyframes pv-think { 0%, 100% { opacity: 0.45; transform: scaleY(0.6); } 50% { opacity: 1; transform: scaleY(1); } }
+@keyframes pv-ring { from { transform: scale(0.92); opacity: 0.8; } to { transform: scale(1.25); opacity: 0; } }
+
+#text { display: grid; flex: 1; min-width: 0; gap: 0.1rem; }
+#label { font: 700 1rem/1.3 var(--vr-head, Manrope, sans-serif); letter-spacing: -0.01em; }
+#hint { font-size: 0.8125rem; line-height: 1.45; color: var(--vr-muted); }
+#note { font-size: 0.8125rem; line-height: 1.45; color: light-dark(#8A5A0B, #F2C879); }
+#note[hidden] { display: none; }
+
+#buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+#buttons button {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--vr-line); border-radius: 12px;
+  font: 600 0.875rem/1 var(--vr-head, Manrope, sans-serif); color: var(--vr-text); background: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04));
+  cursor: pointer; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms, border-color 160ms;
+}
+#buttons button[hidden] { display: none; }
+#buttons button::before { content: ""; width: 1rem; height: 1rem; background: currentColor; mask: var(--i) center / contain no-repeat; }
+#start { --i: var(--i-mic); }
+#send { --i: var(--i-arrow-up); }
+#pause { --i: var(--i-pause, var(--i-circle-pause)); }
+#resume { --i: var(--i-play); }
+#interrupt { --i: var(--i-mic); }
+#stop { --i: var(--i-square); }
+#buttons #start, #buttons #send { border-color: rgb(255 255 255 / 0.16); color: #fff; background: var(--vr-fill); }
+#buttons button:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) {
+  #buttons button:not(:disabled):hover { transform: translateY(-1px); border-color: var(--vr-line-strong); background: var(--vr-tint); }
+  #buttons :is(#start, #send):not(:disabled):hover { background: var(--vr-fill-hover); }
+}
+#buttons button:not(:disabled):active { transform: scale(0.97); }
+#buttons button:focus-visible { outline: 2px solid var(--vr-accent); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  #pv { flex-wrap: wrap; gap: 0.75rem; }
+  #buttons { flex-basis: 100%; justify-content: stretch; }
+  #buttons button { flex: 1; justify-content: center; min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pv *, #pv *::after { animation: none !important; transition: none !important; }
+}

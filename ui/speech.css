@@ -1,20 +1,40 @@
-#speech { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-family: var(--st-font); }
-#speech button {
-  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.85rem; cursor: pointer;
-  font: inherit; font-size: 0.875rem; color: var(--st-text-color); background: transparent;
-  border: 1px solid var(--st-border-color); border-radius: var(--st-button-radius);
+/* The --i-... icons and --vr-... colours come from theme.css: custom properties reach into the component. */
+#actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-family: var(--st-font); }
+#speech { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 2.75rem; font-family: var(--st-font); }
+:is(#speech button, #copy) {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.35rem; padding: 0 0.95rem; cursor: pointer;
+  font: 600 0.875rem var(--st-font); color: var(--st-text-color); border: 1px solid transparent; border-radius: var(--st-button-radius);
+  background: var(--vr-card) padding-box, linear-gradient(var(--vr-line-strong), var(--vr-line-strong)) border-box;
+  transition: transform 180ms var(--vr-ease), box-shadow 220ms var(--vr-ease);
 }
 #speech button[hidden] { display: none; }
-#speech button:hover { border-color: var(--st-primary-color); }
-#speech button:focus-visible { outline: 2px solid var(--st-primary-color); outline-offset: 2px; }
-#status { font-size: 0.875rem; color: var(--st-text-color); opacity: 0.8; }
-#bars { display: none; align-items: center; gap: 2px; height: 14px; }
-#bars i { width: 3px; height: 100%; border-radius: 2px; background: var(--st-primary-color); transform: scaleY(0.4); }
-#speech[data-state="speaking"] #bars, #speech[data-state="paused"] #bars { display: inline-flex; }
-@media (prefers-reduced-motion: no-preference) {
-  #speech[data-state="speaking"] #bars i { animation: level 700ms ease-in-out infinite alternate; }
-  #bars i:nth-child(2) { animation-delay: -350ms !important; }
-  #bars i:nth-child(3) { animation-delay: -520ms !important; }
+:is(#speech button, #copy)::before { content: ""; width: 1rem; height: 1rem; background: var(--vr-accent); mask: var(--i) center / contain no-repeat; }
+#play { --i: var(--i-audio-lines); }
+#pause { --i: var(--i-pause); }
+#resume { --i: var(--i-play); }
+#stop { --i: var(--i-square); }
+#copy { --i: var(--i-copy); }
+#actions[data-copied="true"] #copy { --i: var(--i-check); }
+#copied { font-size: 0.8125rem; color: var(--st-text-color); opacity: 0.8; }
+@media (hover: hover) {
+  :is(#speech button, #copy):not(:disabled):hover { transform: translateY(-1px); box-shadow: var(--vr-lift); background: var(--vr-card) padding-box, var(--vr-edge-hover) border-box; }
 }
-@keyframes level { to { transform: scaleY(1); } }
-@media (pointer: coarse) { #speech button { min-height: 2.75rem; } }
+:is(#speech button, #copy):not(:disabled):active { transform: scale(0.98); }
+:is(#speech button, #copy):focus-visible { outline: 2px solid var(--st-primary-color); outline-offset: 2px; }
+#speech button:disabled { opacity: 0.5; cursor: not-allowed; }
+#status { font-size: 0.875rem; color: var(--st-text-color); opacity: 0.8; }
+#speech[data-state="idle"] #status, #speech[data-state="starting"] #status { opacity: 1; }
+
+#bars { display: none; align-items: center; gap: 3px; height: 20px; margin-left: 0.25rem; }
+#bars i { width: 3px; height: 100%; border-radius: 2px; background: linear-gradient(var(--vr-accent), var(--vr-peach)); transform: scaleY(0.3); }
+#speech:is([data-state="speaking"], [data-state="paused"]) #bars { display: inline-flex; }
+@media (prefers-reduced-motion: no-preference) {
+  #speech[data-state="speaking"] #bars i { animation: level 900ms ease-in-out calc(var(--n, 0) * -190ms) infinite; }
+}
+#bars i:nth-child(2) { --n: 2; }
+#bars i:nth-child(3) { --n: 4; }
+#bars i:nth-child(4) { --n: 1; }
+#bars i:nth-child(5) { --n: 3; }
+@keyframes level { 0%, 100% { transform: scaleY(0.3); } 35% { transform: scaleY(1); } 65% { transform: scaleY(0.55); } }
+@media (prefers-reduced-motion: reduce) { :is(#speech button, #copy) { transition: none; transform: none !important; } }
+@media (pointer: coarse) { :is(#speech button, #copy) { min-height: 2.75rem; } }

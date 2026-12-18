@@ -119,3 +119,22 @@ def test_all_chunks_follows_changes_and_reading_order(store):
     assert len(store.all_chunks()) == 3
     store.delete_document("A")
     assert store.all_chunks() == []
+
+
+def test_a_document_can_be_copied_to_another_store_without_embedding_it_again(store):
+    add(store, [chunk("A", 1, 0, "cats purr"), chunk("A", 2, 0, "dogs bark"), chunk("B", 1, 0, "birds sing")])
+    other = VectorStore()
+    assert store.copy_document_to("A", other) == 2
+    assert {d.doc_id: d.chunk_count for d in other.list_documents()} == {"A": 2}
+    assert store.count() == 3  # the original keeps its passages
+    query = FakeEmbedder().embed_query("cats purr")
+    assert other.query(query, 1)[0].text == store.query(query, 1, ["A"])[0].text == "cats purr"
+    other.delete_document("A")
+    assert store.has_document("A") and not other.count()  # still two separate collections
+    assert store.copy_document_to("missing", other) == 0
+
+
+def test_copying_between_embedding_models_is_refused(store):
+    add(store, [chunk("A", 1, 0, "cats purr")])
+    with pytest.raises(ValueError):
+        store.copy_document_to("A", VectorStore("another-model"))

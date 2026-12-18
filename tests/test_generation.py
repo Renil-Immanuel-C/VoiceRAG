@@ -168,43 +168,46 @@ def test_interrupted_stream_fails_instead_of_returning_half_an_answer():
 
 
 # ---- follow-up rewriting + full ask()----------------------------------------
-def test_no_history_means_no_rewrite_call():
-    llm = StubLLM()
-    assert Generator(llm).condense_question("What is X?", []) == "What is X?"
-    assert llm.calls == []
+def test_clear_question_means_no_call_to_the_small_model():
+    chat, small = StubLLM("It reuses a pretrained model [1]."), StubLLM()
+    assert ask("what is transfer learning", library(), Generator(chat, small)).grounded
+    assert small.calls == []
 
 
 def test_followup_is_rewritten():
-    llm = StubLLM('"What are the limitations of transfer learning?"')
+    llm = StubLLM('{"kind": "search", "question": "What are the limitations of transfer learning?"}')
     hist = [{"role": "user", "content": "What is transfer learning?"}, {"role": "assistant", "content": "..."}]
-    out = Generator(llm).condense_question("What are its limitations?", hist)
-    assert out == "What are the limitations of transfer learning?"
+    request = Generator(llm).understand("What are its limitations?", hist, [])
+    assert request.question == "What are the limitations of transfer learning?"
+    assert "What is transfer learning?" in llm.calls[0][-1]["content"]
 
 
 def test_rewrite_failure_falls_back_to_original():
     gen = Generator(StubLLM(error=GenerationError("x")))
-    hist = [{"role": "user", "content": "a"}]
-    assert gen.condense_question("follow up?", hist) == "follow up?"
+    assert gen.understand("follow up?", [{"role": "user", "content": "a"}], []).question == "follow up?"
 
 
-def test_ask_end_to_end_with_stubs():
-    store = VectorStore()
-    emb = FakeEmbedder()
+def library():
+    store, emb = VectorStore(), FakeEmbedder()
     chunks = [
         Chunk("d-1", "d", "d.pdf", 4, 0, "transfer learning reuses a pretrained model"),
         Chunk("d-2", "d", "d.pdf", 9, 0, "the warranty lasts two years"),
     ]
     store.add_chunks(chunks, emb.embed_documents([c.text for c in chunks]))
+    return Retriever(emb, store, top_k=1)
+
+
+def test_ask_end_to_end_with_stubs():
     llm = StubLLM("It reuses a pretrained model [1].")
-    ans = ask("what is transfer learning", Retriever(emb, store, top_k=1), Generator(llm))
+    ans = ask("what is transfer learning", library(), Generator(llm))
     assert ans.cited[0].page == 4 and ans.cited[0].doc_name == "d.pdf" and ans.latency_s > 0
 
 
 def test_rewriting_uses_its_own_model():
-    chat, rewriter = StubLLM("answer [1]"), StubLLM("What are the limits of X?")
-    gen = Generator(chat, rewriter)
-    assert gen.condense_question("its limits?", [{"role": "user", "content": "What is X?"}]) == "What are the limits of X?"
-    assert chat.calls == [] and len(rewriter.calls) == 1
+    chat, small = StubLLM("answer [1]"), StubLLM('{"kind": "search", "question": "What are the limits of X?"}')
+    request = Generator(chat, small).understand("its limits?", [{"role": "user", "content": "What is X?"}], [])
+    assert request.question == "What are the limits of X?"
+    assert chat.calls == [] and len(small.calls) == 1
 
 
 # ---- untrusted documents and output checks ----------------------------------------

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import io
 import logging
 import wave
@@ -9,6 +11,7 @@ import wave
 import numpy as np
 
 from voicerag.config import Settings
+from voicerag.limits import APP_LIMIT_MESSAGE, AppBudget
 from voicerag.providers import PROVIDER_ERRORS, explain_error, make_client
 
 logger = logging.getLogger(__name__)
@@ -54,9 +57,27 @@ def inspect_wav(audio: bytes, max_seconds: float) -> bool:
     return bool(np.sqrt((blocks**2).mean(axis=1)).max() >= SILENCE_RMS)
 
 
+def decode_turn(sent: object) -> tuple[str, bytes] | None:
+    """A spoken turn from the browser (ui/purevoice.js): {"id": str, "audio": base64 WAV}. The data is untrusted, so
+    anything else, base64 that doesn't decode, or audio larger than a transcription accepts gives None."""
+    if not isinstance(sent, dict):
+        return None
+    turn_id, audio = sent.get("id"), sent.get("audio")
+    if not (isinstance(turn_id, str) and turn_id and isinstance(audio, str)) or len(audio) > MAX_AUDIO_BYTES * 4 // 3 + 4:
+        return None
+    try:
+        data = base64.b64decode(audio, validate=True)
+    except (binascii.Error, ValueError):
+        return None
+    return (turn_id[:64], data) if data else None
+
+
 class Transcriber:
-    def __init__(self, model: str, client, language: str = "en", max_seconds: float = 60) -> None:
+    def __init__(
+        self, model: str, client, language: str = "en", max_seconds: float = 60, budget: AppBudget | None = None
+    ) -> None:
         self.model = model
+        self._budget = budget  # shared with the answer models: one provider, one quota
         self.language = language  # setting it improves accuracy; "auto" lets Whisper detect it
         self.max_seconds = max_seconds
         self._client = client
@@ -65,6 +86,8 @@ class Transcriber:
         """WAV bytes -> text. Returns "" if there was nothing to hear."""
         if not inspect_wav(audio, self.max_seconds):
             return ""
+        if self._budget is not None and not self._budget.take():  # silence above costs nothing
+            raise TranscriptionError(APP_LIMIT_MESSAGE)
         options = {} if self.language == "auto" else {"language": self.language}
         try:
             result = self._client.audio.transcriptions.create(
@@ -77,8 +100,8 @@ class Transcriber:
         return text
 
 
-def make_transcriber(settings: Settings) -> Transcriber:
+def make_transcriber(settings: Settings, budget: AppBudget | None = None) -> Transcriber:
     if not settings.stt_api_key:
         raise TranscriptionError("Speech recognition isn't configured (see .env.example).")
     client = make_client(settings.stt_base_url, settings.stt_api_key)
-    return Transcriber(settings.stt_model, client, settings.stt_language, settings.max_audio_s)
+    return Transcriber(settings.stt_model, client, settings.stt_language, settings.max_audio_s, budget)

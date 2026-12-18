@@ -2,7 +2,7 @@ from pathlib import Path
 
 from voicerag.text_to_speech import MAX_PART_CHARS, prepare_for_speech, speech_parts
 
-JS = (Path(__file__).resolve().parents[1] / "ui" / "speech.js").read_text(encoding="utf-8")
+JS = "".join(f.read_text(encoding="utf-8") for f in (Path(__file__).resolve().parents[1] / "ui").glob("*.js"))
 
 
 def test_prepare_removes_citations_and_markdown():
@@ -33,3 +33,13 @@ def test_nothing_to_say():
 def test_player_never_writes_text_as_html():
     """Answers are untrusted: the script may pass them to the speech engine but not to the page."""
     assert "innerHTML" not in JS and "insertAdjacentHTML" not in JS and "eval(" not in JS
+
+
+def test_short_sentences_share_a_piece():
+    assert speech_parts("Yes. It does. The battery lasts 90 minutes.") == ["Yes. It does. The battery lasts 90 minutes."]
+    long = "This sentence is repeated to fill several pieces of speech. " * 10
+    assert all(p.endswith(".") for p in speech_parts(long))  # pieces end at a sentence where possible
+
+
+def test_browser_scripts_contact_no_one():
+    assert not any(word in JS for word in ("fetch(", "XMLHttpRequest", "WebSocket", "http://", "https://", "sendBeacon"))

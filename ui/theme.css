@@ -1,118 +1,670 @@
-/* VoiceRAG visual layer. Colours, fonts and radii come from .streamlit/config.toml (native theme);
-   this file adds what the theme cannot: gradients, hover/press/focus states and a few state animations.
-   Rules: animate only transform/opacity, nothing runs while idle, everything stops under reduced motion.
-   Tints use currentColor so they work in both the light and dark theme. */
+/* VoiceRAG visual layer. Base colours, fonts and radii come from .streamlit/config.toml (native theme); this file adds
+   what the theme cannot: layered gradients, the type scale, the logo and its states, Lucide icons, cards and motion.
+   Rules: animate only transform, opacity and colour. While nothing happens only the logo, its rings and the headline's colours move.
+   Everything stops under reduced motion. light-dark() keeps both themes in one place.
+   The --i-... variables are the Lucide icons from ui/icons, added by app.py.
+   Never write an angle bracket followed by a letter here: Streamlit would drop the whole stylesheet. */
 
 :root {
-  --vr-violet: light-dark(#7C3AED, #A78BFA);   /* darker on light backgrounds for contrast */
-  --vr-indigo: #818CF8;
-  --vr-blue: light-dark(#2563EB, #60A5FA);
-  --vr-grad: linear-gradient(135deg, #6D28D9, #4F46E5);        /* white text on both stops is >= 6:1 */
-  --vr-grad-hover: linear-gradient(135deg, #7C3AED, #5B6CF0);
-  --vr-edge: color-mix(in srgb, var(--vr-violet) 55%, transparent);
-  --vr-glow: 0 6px 20px -6px color-mix(in srgb, #7C3AED 65%, transparent);
-  --vr-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --vr-accent: light-dark(#6546C7, #BCADFF);
+  --vr-violet: light-dark(#8F6BF2, #7C5CF0);
+  --vr-purple: light-dark(#B78BF5, #9A4FE0);
+  --vr-peach: light-dark(#FFB694, #FF9E7D);
+  --vr-base: light-dark(#FAF9FE, #0D0D1A);
+  --vr-text: light-dark(#1B1830, #F3F1FC);
+  --vr-muted: light-dark(#59556F, #ADA9C4);
+  --vr-line: light-dark(rgb(92 70 170 / 0.16), rgb(190 178 255 / 0.12));
+  --vr-line-strong: light-dark(rgb(92 70 170 / 0.38), rgb(190 178 255 / 0.34));
+  --vr-tint: color-mix(in srgb, var(--vr-accent) 13%, transparent);
+  /* surfaces are opaque, so text on them has the same contrast wherever they are */
+  --vr-card: linear-gradient(160deg, light-dark(#FFFFFF, #1D1B30), light-dark(#F6F3FE, #141322));
+  --vr-edge: linear-gradient(145deg, light-dark(#B9A5F5, #7F6BD6), light-dark(#E4DDFA, #2B2842) 42%, light-dark(#F9CDB8, #6B4652));
+  --vr-edge-hover: linear-gradient(145deg, light-dark(#8F6BF2, #BCADFF), light-dark(#C9BBF7, #5A4E96) 48%, light-dark(#FFB694, #E39178));
+  --vr-fill: linear-gradient(135deg, #7A58E6, #6140CC 55%, #7B3FC4);          /* white text on every stop: at least 4.8:1 */
+  --vr-soft: linear-gradient(135deg, light-dark(#E4DAFD, #3B2D69), light-dark(#EFE8FE, #2A2149));
+  --vr-fill-hover: linear-gradient(135deg, #7F5EEA, #6B49D8 55%, #8A48D2);
+  --vr-lift: 0 14px 30px -16px light-dark(rgb(84 52 178 / 0.45), rgb(88 60 220 / 0.75));
+  --page-1: radial-gradient(52rem 38rem at 96% -10%, light-dark(rgb(183 139 245 / 0.34), rgb(138 74 190 / 0.3)), transparent 68%), radial-gradient(34rem 26rem at 104% 2%, light-dark(rgb(255 182 148 / 0.3), rgb(255 158 125 / 0.13)), transparent 72%);
+  --page-2: radial-gradient(40rem 30rem at 104% 96%, light-dark(rgb(255 182 148 / 0.28), rgb(255 158 125 / 0.13)), transparent 70%);
+  --page-3: radial-gradient(56rem 40rem at 34% 112%, light-dark(rgb(143 107 242 / 0.16), rgb(124 92 240 / 0.2)), transparent 70%);
+  --vr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vr-head: "Manrope Now", Manrope, system-ui, sans-serif;
+  --vr-serif: "DM Serif Display", Georgia, serif; /* a few editorial accent words only: never running text or controls */
+  /* type scale: Manrope (--vr-head) for headings and controls that matter, Inter (Streamlit's body font) for reading */
+  --t-display: clamp(2.6rem, 1.5rem + 4.4vw, 4rem);   /* hero, at most 64px */
+  --t-page: clamp(2.1rem, 1.5rem + 2.2vw, 2.75rem);   /* page titles, at most 44px */
+  --t-section: 1.5rem;     /* page sections, 24px */
+  --t-title: 1.375rem;     /* h1/h2 in answers, panel titles */
+  --t-heading: 1.125rem;   /* h3 in answers, card titles */
+  --t-body: 1rem;
+  --t-secondary: 0.875rem;
+  --t-small: 0.8125rem;
+  --t-meta: 0.75rem;       /* times, counts */
+  /* spacing, radii, depth, motion. Breakpoints (media queries can't use variables): 640px phone, 760/880px short windows */
+  --sp-1: 0.25rem; --sp-2: 0.5rem; --sp-3: 0.75rem; --sp-4: 1rem; --sp-5: 1.5rem; --sp-6: 2rem;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px;
+  --vr-panel-shadow: 0 28px 70px -24px light-dark(rgb(60 40 140 / 0.35), rgb(0 0 0 / 0.7));
+  --dur-fast: 160ms; --dur: 240ms; --dur-slow: 400ms;
+}
+/* the logo's resting colours where Streamlit's app element doesn't reach (dialogs) */
+[role="dialog"] .vr-logo { --wave: vr-idle; --wave-t: 3s; --wave-on: running; --c1: light-dark(#A78BFA, #D9D0FF); --c2: light-dark(#5B3CC4, #8263F2); }
+[role="dialog"] h4 { padding: 0.9rem 0 0.2rem; font: 700 var(--t-heading)/1.35 var(--vr-head); letter-spacing: -0.015em; }
+[role="dialog"] .vr-about { padding-bottom: 0.2rem; }
+.vr-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- layered background ------------------------------------------------------------------------------------- */
+[data-testid="stApp"] { background: var(--page-1), var(--page-2), var(--page-3), var(--vr-base); }
+[data-testid="stHeader"] { background: transparent; }
+:is([data-testid="stHeader"], [data-testid="stHeader"] *) { pointer-events: none; } /* it lies over the top bar; only its buttons are for clicking */
+[data-testid="stHeader"] :is(button, a, button *, a *) { pointer-events: auto; }
+/* the strip behind the chat box hides messages scrolling under it: the same background, lined up with the page, fading in */
+[data-testid="stBottom"] { isolation: isolate; }
+[data-testid="stBottom"] > div { background: transparent; }
+[data-testid="stBottom"] > div::before {
+  content: ""; position: absolute; z-index: -1; inset: -1.25rem 0 0; pointer-events: none;
+  background: var(--page-1), var(--page-2), var(--page-3), var(--vr-base); background-size: 100vw 100dvh; background-position: right bottom;
+  mask: linear-gradient(transparent, #000 2rem);
+}
+[data-testid="stBottomBlockContainer"] { padding-bottom: 1.75rem; }
+[data-testid="stSidebar"] {
+  background:
+    radial-gradient(26rem 18rem at 0% -4%, color-mix(in srgb, var(--vr-violet) 26%, transparent), transparent 72%),
+    radial-gradient(20rem 16rem at 110% 104%, color-mix(in srgb, var(--vr-peach) 9%, transparent), transparent 70%),
+    light-dark(#F5F2FD, #100F1C);
+  border-right: 1px solid var(--vr-line);
 }
 
-/* ---- buttons: lift on hover, press down, gradient on primary ------------------------------ */
-[data-testid^="stBaseButton-"]:not([data-testid="stBaseButton-headerNoPadding"]),
-[data-testid="stPopoverButton"] {
-  transition: transform 160ms var(--vr-ease), box-shadow 200ms var(--vr-ease), border-color 160ms, background 160ms;
-}
-[data-testid^="stBaseButton-"]:not([data-testid="stBaseButton-headerNoPadding"]):not(:disabled):hover,
-[data-testid="stPopoverButton"]:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--vr-glow);
-  border-color: var(--vr-edge);
-}
-[data-testid^="stBaseButton-"]:not(:disabled):active,
-[data-testid="stPopoverButton"]:active {
-  transform: translateY(0) scale(0.97);
-  box-shadow: none;
-}
-[data-testid="stBaseButton-primary"],
-[data-testid="stBaseButton-primaryFormSubmit"] {
-  background: var(--vr-grad);
-  border-color: transparent;
-  color: #fff;
-}
-[data-testid="stBaseButton-primary"]:not(:disabled):hover { background: var(--vr-grad-hover); }
+/* ---- logo: a voice wave that ends in a full stop (see logo() in app.py) ------------------------------------------
+   Its state is decided here from what the page is doing:
+   idle -> breathing; .vr-busy or .vr-answering -> processing; the cancel button -> recording;
+   data-vr-speech (set by speech_engine.js) -> reading aloud; .is-error -> still, in amber. */
+[data-testid="stApp"] { --wave: vr-idle; --wave-t: 3s; --wave-on: running; --c1: light-dark(#A78BFA, #D9D0FF); --c2: light-dark(#5B3CC4, #8263F2); --halo: var(--vr-violet); --status: "Ready"; --dot: light-dark(#1F9D6B, #7FE0B4); }
+[data-testid="stApp"]:has(.vr-logo.is-error) { --wave: none; --c1: light-dark(#E0A23C, #F2C879); --c2: light-dark(#A8660A, #C98F35); --halo: #D99A3C; --status: "Needs attention"; --dot: light-dark(#B8770F, #F2C879); }
+[data-testid="stApp"]:has(.vr-busy, .vr-answering) { --wave: vr-process; --wave-t: 1.2s; --c1: light-dark(#A78BFA, #D9D0FF); --c2: light-dark(#5B3CC4, #8263F2); --status: "Processing"; --dot: var(--vr-accent); }
+[data-testid="stApp"]:has(.vr-answering) { --status: "Answering"; }
+:root[data-vr-speech] [data-testid="stApp"] { --wave: vr-speak; --wave-t: 1s; --c1: light-dark(#A78BFA, #E6DEFF); --c2: light-dark(#7C3FD0, #A06BFF); --status: "Reading aloud"; --dot: var(--vr-accent); }
+:root[data-vr-speech="paused"] [data-testid="stApp"] { --wave-on: paused; --status: "Paused"; }
+[data-testid="stApp"]:has(.vr-setup) { --status: "Setup needed"; --dot: light-dark(#B8770F, #F2C879); }
+[data-testid="stElementContainer"]:has(> .stHtml > .vr-setup) { display: none; }
+[data-testid="stApp"]:has([data-testid="stChatInputCancelButton"]) { --wave: vr-listen; --wave-t: 1.1s; --c1: light-dark(#F0906C, #FFC4AE); --c2: light-dark(#9A3FC8, #B46BF0); --halo: var(--vr-peach); --status: "Listening"; --dot: light-dark(#D9603A, #FFB294); }
 
-/* ---- keyboard focus is always visible --------------------------------------------------------- */
-:is(button, summary, a, input, textarea, [role="button"], [role="switch"]):focus-visible {
-  outline: 2px solid var(--vr-violet);
-  outline-offset: 2px;
+.vr-logo { --u: calc(var(--size) / 32); display: flex; align-items: center; gap: calc(2.4 * var(--u)); flex: none; height: var(--size); }
+.vr-logo i {
+  width: calc(4 * var(--u)); height: calc(var(--h) * var(--u)); border-radius: 99px; background: linear-gradient(170deg, var(--c1), var(--c2));
+  animation: var(--wave) var(--wave-t) ease-in-out calc(var(--wave-t) * var(--n) * -0.17 + var(--late, 0ms)) infinite var(--wave-on);
 }
+.vr-logo i:nth-child(1) { --h: 11; --n: 5; }
+.vr-logo i:nth-child(2) { --h: 26; --n: 4; }
+.vr-logo i:nth-child(3) { --h: 18; --n: 3; }
+.vr-logo i:nth-child(4) { --h: 8; --n: 2; }
+.vr-logo i:nth-child(5) { --h: 4.6; --n: 1; width: calc(4.6 * var(--u)); margin-left: calc(-1.6 * var(--u)); translate: 0 calc(9.6 * var(--u)); animation-name: none; }
+/* every loop ends in the shape it starts with */
+@keyframes vr-idle { 0%, 100% { transform: scaleY(0.66); } 50% { transform: scaleY(1.06); } }
+@keyframes vr-process { 0%, 55%, 100% { transform: scaleY(0.42); opacity: 0.6; } 25% { transform: scaleY(1.15); opacity: 1; } }
+@keyframes vr-listen { 0%, 100% { transform: scaleY(0.4); } 22% { transform: scaleY(1.2); } 48% { transform: scaleY(0.62); } 74% { transform: scaleY(1.02); } }
+@keyframes vr-speak { 0%, 100% { transform: scaleY(0.5); } 30% { transform: scaleY(1.12); } 55% { transform: scaleY(0.7); } 78% { transform: scaleY(1.2); } }
 
-/* the chat box shows its own focus ring on the whole input (see below), so no second ring on the textarea */
+/* ---- sound arcs around the logo: two turn slowly in opposite directions, one carries a dot, a third spreads like a sound --------- */
+.vr-mark { --ring: 1; position: relative; display: grid; place-items: center; }
+.vr-mark u {
+  position: absolute; top: 50%; left: 50%; width: calc(var(--d) * var(--ring)); height: calc(var(--d) * var(--ring)); margin: calc(var(--d) * var(--ring) / -2);
+  border-radius: 50%; border: 1px solid var(--vr-line); text-decoration: none; pointer-events: none;
+}
+.vr-mark u:nth-child(1) { --d: 8.25rem; border-top-color: var(--vr-accent); border-right-color: var(--vr-line-strong); opacity: 0.7; animation: vr-turn 14s linear var(--late, 0ms) infinite; }
+.vr-mark u:nth-child(2) { --d: 11.5rem; border-bottom-color: color-mix(in srgb, var(--vr-peach) 70%, transparent); animation: vr-turn 26s linear var(--late, 0ms) infinite reverse; }
+.vr-mark u:nth-child(2)::after {
+  content: ""; position: absolute; left: 50%; bottom: -0.25rem; width: 0.45rem; height: 0.45rem; margin-left: -0.225rem; border-radius: 50%;
+  background: var(--vr-peach); box-shadow: 0 0 12px var(--vr-peach);
+}
+.vr-mark u:nth-child(3) { --d: 8.25rem; border-color: var(--vr-line-strong); opacity: 0; animation: vr-spread 4.5s ease-out var(--late, 0ms) infinite; }
+@keyframes vr-turn { to { transform: rotate(1turn); } }
+@keyframes vr-spread { 0% { transform: scale(0.6); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* --late (see loading_screen() in app.py) is how long ago the loading screen first appeared, as a negative time */
+/* ---- loading screen: there until composer.js marks the page as ready (data-vr-ready) ------------------------------------------------ */
+.vr-splash {
+  position: fixed; z-index: 1000001; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(44rem 32rem at 50% 44%, color-mix(in srgb, var(--vr-violet) 30%, transparent), transparent 72%), var(--page-1), var(--page-2), var(--vr-base);
+  transition: opacity 450ms ease, visibility 0s 450ms; animation: vr-give-up 0.4s ease 45s forwards; /* only if the script that hides it can't run */
+}
+@keyframes vr-give-up { to { opacity: 0; visibility: hidden; } }
+:root[data-vr-ready] .vr-splash, [data-testid="stApp"]:has([data-testid="stException"]) .vr-splash { opacity: 0; visibility: hidden; pointer-events: none; }
+.vr-splash .vr-mark { transition: transform 450ms var(--vr-ease); }
+:root[data-vr-ready] .vr-splash .vr-mark { transform: scale(1.15); }
+:root[data-vr-ready] .vr-splash { animation: none !important; }
+@supports (transition-behavior: allow-discrete) { /* gone for good after the fade, so that its animations stop too */
+  .vr-splash { transition: opacity 450ms ease, visibility 0s 450ms, display 0s 450ms allow-discrete; }
+  :root[data-vr-ready] .vr-splash { display: none; }
+}
+.vr-splash .vr-logo { filter: drop-shadow(0 0 26px color-mix(in srgb, var(--vr-violet) 70%, transparent)); }
+.vr-splash .vr-logo i:not(:last-child) { animation-name: vr-process; animation-duration: 1.2s; }
+.vr-splash b { margin-top: 3.6rem; font: 800 2.5rem/1.2 var(--vr-head); letter-spacing: -0.035em; color: var(--vr-text); }
+.vr-splash p { margin: 0.5rem 0 0; font-size: 1rem; color: var(--vr-muted); }
+.vr-splash span { display: inline-block; }
+.vr-splash b span { animation: vr-rise 450ms var(--vr-ease) calc(60ms + var(--n) * 45ms + var(--late, 0ms)) both; }
+.vr-splash p span { animation: vr-rise 450ms var(--vr-ease) calc(400ms + var(--n) * 140ms + var(--late, 0ms)) both; }
+[data-testid="stElementContainer"]:has(.vr-splash) { position: absolute; width: 0 !important; }
+@keyframes vr-rise { from { opacity: 0; transform: translateY(0.9em); } to { opacity: 1; transform: none; } }
+
+/* the empty state comes in once, when the page or an empty chat opens (data-vr-intro lasts two seconds) */
+:root[data-vr-intro] .vr-hero .vr-mark { animation: vr-grow 800ms var(--vr-ease) both; }
+:root[data-vr-intro] .vr-hero h1 span { animation: vr-rise 750ms var(--vr-ease) calc(120ms + var(--n) * 110ms) both; }
+:root[data-vr-intro] .vr-hero h1 em { animation: vr-rise 750ms var(--vr-ease) 340ms both, vr-sheen 9s ease-in-out infinite alternate; }
+:root[data-vr-intro] .vr-hero p { animation: vr-rise 700ms var(--vr-ease) 480ms both; }
+:root[data-vr-intro] [data-testid="stMainBlockContainer"]:has(.vr-hero) :is([data-testid="stFileUploader"], [class*="st-key-prompt-"]) { animation: vr-rise 650ms var(--vr-ease) var(--wait, 560ms) both; }
+.st-key-prompt-0 { --wait: 620ms; } .st-key-prompt-1 { --wait: 690ms; } .st-key-prompt-2 { --wait: 760ms; } .st-key-prompt-3 { --wait: 830ms; }
+@keyframes vr-grow { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+
+/* ---- top bar ------------------------------------------------------------------------------------------------------------------------- */
+:root[data-vr-ready] .stMain { container-type: inline-size; }
+.stMain { overflow-x: hidden; } /* cqi counts the scrollbar's width, so the bar is a little wider than the visible area */
+[data-testid="stMainBlockContainer"] { padding-top: 0; }
+[data-testid="stElementContainer"]:has(.vr-bar) { position: sticky; z-index: 5; top: 0; width: 100cqi !important; max-width: none !important; margin-inline: calc(50% - 50cqi); }
+.vr-bar {
+  display: flex; align-items: center; gap: 0.9rem; box-sizing: border-box; height: 3.5rem; padding: 0 1.25rem; border-bottom: 1px solid var(--vr-line);
+  background: color-mix(in srgb, var(--vr-base) 55%, transparent); backdrop-filter: blur(14px); font-size: 0.8125rem; color: var(--vr-muted);
+}
+.vr-bar-brand { display: none; align-items: center; gap: 0.6rem; }
+.vr-bar-brand b { font: 800 1.125rem/1 var(--vr-head); letter-spacing: -0.035em; color: var(--vr-text); }
+[data-testid="stApp"]:has([data-testid="stExpandSidebarButton"]) .vr-bar { padding-left: 4rem; } /* the sidebar, with the name in it, is closed */
+[data-testid="stApp"]:has([data-testid="stExpandSidebarButton"]) .vr-bar-brand { display: flex; }
+.vr-bar-title { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; margin: 0; }
+.vr-bar-title b { overflow: hidden; font: 700 0.9375rem/1.3 var(--vr-head); letter-spacing: -0.01em; color: var(--vr-text); white-space: nowrap; text-overflow: ellipsis; }
+.vr-bar-title small { flex: none; font-size: var(--t-meta); color: var(--vr-muted); }
+.vr-bar-title.is-page :is(small, .vr-hidden) { display: none; }
+.vr-status { display: flex; flex: none; align-items: center; gap: 0.5rem; margin-left: auto; color: var(--vr-text); }
+.vr-status::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 22%, transparent); }
+.vr-status::after { content: var(--status); }
+.vr-themes { display: none; gap: 0.15rem; padding: 0.2rem; border: 1px solid var(--vr-line); border-radius: 12px; }
+:root:has([data-testid="stMainMenuButton"]) .vr-themes { display: flex; }
+.vr-themes button { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--vr-muted); cursor: pointer; transition: background-color 160ms, color 160ms; }
+.vr-themes button::before { content: ""; width: 1rem; height: 1rem; background: currentColor; mask: var(--i) center / contain no-repeat; }
+.vr-themes [data-theme="Light"] { --i: var(--i-sun); }
+.vr-themes [data-theme="Dark"] { --i: var(--i-moon); }
+.vr-themes [data-theme="System"] { --i: var(--i-monitor); }
+.vr-themes button:hover { color: var(--vr-text); background: var(--vr-tint); }
+.vr-themes-wide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; box-sizing: border-box; }
+.vr-themes-wide button { display: flex; justify-content: center; align-items: center; gap: 0.4rem; width: 100%; height: 2.4rem; padding: 0 0.25rem; font: 600 var(--t-small)/1 var(--vr-head); }
+.vr-themes-wide button::before { flex: none; }
+.vr-themes button[aria-pressed="true"] { color: light-dark(#4A2EA6, #D6CBFF); background: var(--vr-soft); }
+/* Streamlit's menu is worked by the theme buttons, and its activity sign says the same as the status */
+[data-testid="stMainMenu"] { position: absolute; visibility: hidden; }
+[data-testid="stMainMenuPopover"] { opacity: 0; pointer-events: none; }
+[data-testid="stStatusWidget"] { display: none; }
+
+.vr-brand { display: flex; align-items: center; gap: 0.8rem; padding: 0 0 0.35rem; margin-top: -0.4rem; }
+.vr-brand b { display: block; font: 800 1.375rem/1.1 var(--vr-head); letter-spacing: -0.035em; color: var(--vr-text); }
+.vr-brand small { display: block; margin-top: 0.3rem; font-size: 0.75rem; line-height: 1.4; color: var(--vr-muted); }
+.vr-brand small span { white-space: nowrap; }
+
+/* the newest answer carries the moving logo too: on phones the sidebar, and the logo in it, is closed */
+[data-testid="stChatMessage"] { position: relative; }
+[data-testid="stElementContainer"]:has(.vr-live) { position: absolute; top: 0.5rem; left: 0; width: auto; height: auto; }
+[data-testid="stChatMessage"]:has(.vr-live) > [data-testid="stChatMessageAvatarImage"] { opacity: 0; }
+
+/* ---- empty state ------------------------------------------------------------------------------------------------- */
+.vr-hero { position: relative; display: grid; justify-items: center; padding: 0 0 0.75rem; text-align: center; isolation: isolate; }
+.vr-hero::before {
+  content: ""; position: absolute; z-index: -1; inset: -9rem max(-14rem, calc(50% - 50cqi)) -11rem; pointer-events: none; /* never wider than the main area */
+  background:
+    radial-gradient(closest-side at 50% 46%, color-mix(in srgb, var(--vr-violet) 38%, transparent), transparent),
+    radial-gradient(closest-side at 70% 64%, color-mix(in srgb, var(--vr-peach) 15%, transparent), transparent);
+}
+.vr-hero .vr-logo { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--halo) 65%, transparent)); }
+.vr-hero .vr-mark { margin-top: 3.2rem; }
+.vr-hero h1 { margin: 2.2rem 0 0; padding: 0; font: 800 var(--t-display)/1.04 var(--vr-head); letter-spacing: -0.04em; word-spacing: 0.06em; color: var(--vr-text); }
+.vr-hero h1 em {
+  display: block; padding-bottom: 0.12em; background-size: 220% 100%; animation: vr-sheen 9s ease-in-out infinite alternate; font-size: 1.08em; line-height: 1;
+  background-image: linear-gradient(100deg, light-dark(#5B3CC4, #CFC4FF), light-dark(#8A45CF, #A98BFF) 55%, light-dark(#C2478F, #FFBFA6));
+}
+.vr-hero h1 span { display: inline-block; }
+@keyframes vr-sheen { to { background-position: 100% 0; } }
+.vr-hero p { margin: 0.65rem 0 0; font-size: 1.125rem; line-height: 1.55; color: var(--vr-muted); text-wrap: balance; }
+
+/* suggestion cards: icon, what it does, and an arrow because each one starts something */
+[class*="st-key-prompt-"] button {
+  position: relative; justify-content: flex-start; height: 5.25rem; padding: 0 2.6rem 0 4.4rem; text-align: left;
+  border: 1px solid transparent; border-radius: 16px; background: var(--vr-card) padding-box, var(--vr-edge) border-box;
+}
+[class*="st-key-prompt-"] { --tone: var(--vr-accent); }
+:is(.st-key-prompt-1, .st-key-prompt-2) { --tone: light-dark(#B4532F, #FFB294); }
+[class*="st-key-prompt-"] button p { font: 700 1rem/1.35 var(--vr-head); letter-spacing: -0.01em; color: var(--vr-text); white-space: normal; }
+[class*="st-key-prompt-"] button p > span { display: block; margin-top: 0.2rem; font: 400 0.8125rem/1.4 var(--st-font, Inter, sans-serif); letter-spacing: 0; color: var(--vr-muted); }
+[class*="st-key-prompt-"] button > div { justify-content: flex-start; }
+[class*="st-key-prompt-"] button > div > span { gap: 0; }
+[class*="st-key-prompt-"] button > div > span > span:has([data-testid="stIconMaterial"]) { width: 0; min-width: 0; margin: 0; }
+[class*="st-key-prompt-"] button::before {
+  content: ""; position: absolute; top: 50%; left: 1.1rem; width: 2.5rem; height: 2.5rem; margin-top: -1.25rem; border-radius: 12px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 26%, transparent), color-mix(in srgb, var(--tone) 8%, transparent)); transition: transform 220ms var(--vr-ease);
+}
+[class*="st-key-prompt-"] button [data-testid="stIconMaterial"] { position: absolute; top: 50%; left: 1.775rem; margin-top: -0.575em; color: var(--tone); }
+[class*="st-key-prompt-"] button::after { --i: var(--i-arrow-up-right); position: absolute; top: 50%; right: 1.1rem; margin-top: -0.575rem; }
+
+/* ---- Lucide icons: the shape is a mask, the colour is the text colour ------------------------------------------------ */
+:is([data-testid="stIconMaterial"], [data-testid="stExpanderIcon"]) {
+  display: inline-block; width: 1.15em !important; height: 1.15em !important; min-width: 1.15em; font-size: 1rem !important; text-indent: 200%; white-space: nowrap; overflow: hidden;
+  background: currentColor; mask: var(--i, var(--i-info)) center / contain no-repeat;
+}
+[class*="st-key-prompt-"] button::after, [class*="st-key-open-"] button::after, [data-testid="stChatInputMicButton"]::before, [data-testid="stChatInputSubmitButton"]::before,
+[data-testid="stExpander"] summary:has([data-testid="stExpanderIcon"])::after, [data-testid="stMarkdownContainer"] a[href^="http"]::after, .vr-sources::before {
+  content: ""; flex: none; display: inline-block; width: 1.15rem; height: 1.15rem; background: currentColor; mask: var(--i) center / contain no-repeat;
+}
+.st-key-prompt-0 { --i: var(--i-file-text); }
+.st-key-prompt-1 { --i: var(--i-list-checks); }
+.st-key-prompt-2 { --i: var(--i-text-search); }
+.st-key-prompt-3 { --i: var(--i-message-circle-question); }
+.st-key-new-chat { --i: var(--i-plus); }
+[class*="st-key-open-"] { --i: var(--i-message-square); }
+[class*="st-key-edit-"] { --i: var(--i-ellipsis); }
+[class*="st-key-removal-"] { --i: var(--i-x); }
+.st-key-clear { --i: var(--i-eraser); }
+[class*="st-key-delete-"] { --i: var(--i-trash); }
+.st-key-clear-all { --i: var(--i-rotate-ccw); }
+[class*="st-key-retry-"] { --i: var(--i-refresh-cw); }
+.st-key-settings { --i: var(--i-sliders); }
+.st-key-voice-help { --i: var(--i-audio-lines); }
+.st-key-appearance { --i: var(--i-palette); }
+.st-key-link-about { --i: var(--i-info); }
+.st-key-link-privacy { --i: var(--i-shield-check); }
+.st-key-back { --i: var(--i-arrow-left); }
+[class*="st-key-reuse-"] { --i: var(--i-file-plus); }
+.st-key-privacy-clear { --i: var(--i-eraser); }
+.st-key-regenerate { --i: var(--i-refresh-cw); }
+.st-key-context-close { --i: var(--i-x); }
+.st-key-context-prev { --i: var(--i-arrow-left); }
+.st-key-context-next { --i: var(--i-arrow-right); }
+.st-key-privacy { --i: var(--i-shield-check); }
+[class*="st-key-sources-"] { --i: var(--i-file-text); }
+[class*="st-key-others-"] { --i: var(--i-layers); }
+[data-testid="stChatMessage"] summary:not([class*="st-key-sources-"] *) [data-testid="stIconMaterial"] { --i: var(--i-chevron-right); } /* the progress line */
+[class*="st-key-spoken-"] { --i: var(--i-mic); }
+[data-testid="stFileUploader"] { --i: var(--i-upload); }
+[data-testid="stFileUploader"] [data-testid="stBaseButton-borderlessIcon"] { --i: var(--i-plus); }
+[data-testid="stSidebarCollapseButton"] { --i: var(--i-panel-close); }
+[data-testid="stExpandSidebarButton"] { --i: var(--i-panel-open); }
+[data-testid="stExpanderStepIcon"] { --i: var(--i-circle-check); }
+[data-testid="stExpanderStepIcon"]:has([data-testid="stIconMaterial"][color*="red"]) { --i: var(--i-circle-alert); }
+[data-testid="stAlert"] { --i: var(--i-info); }
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"], [data-testid="stAlertContentError"]) { --i: var(--i-triangle-alert); }
+[data-testid="stToast"] { --i: var(--i-circle-check); }
+[data-testid="stChatInputMicButton"] { --i: var(--i-mic); }
+[data-testid="stChatInputSubmitButton"] { --i: var(--i-arrow-up); }
+:is([data-testid="stChatInputMicButton"], [data-testid="stChatInputSubmitButton"]) svg { display: none; }
+/* popovers add their own arrow beside the icon */
+[data-testid="stPopoverButton"] > div > div[aria-hidden="true"] { display: none; }
+
+/* links that leave the app */
+[data-testid="stMarkdownContainer"] a[href^="http"]::after { --i: var(--i-external-link); width: 0.85em; height: 0.85em; margin-left: 0.25em; vertical-align: -0.08em; }
+
+/* ---- buttons -------------------------------------------------------------------------------------------------------------- */
+[data-testid^="stBaseButton-"], [data-testid="stPopoverButton"] {
+  transition: transform 180ms var(--vr-ease), box-shadow 220ms var(--vr-ease), border-color 160ms, background-color 160ms, color 160ms, filter 160ms;
+}
+[class*="st-key-prompt-"] button::after, [class*="st-key-open-"] button::after { transition: transform 220ms var(--vr-ease), opacity 160ms, color 160ms; }
+[data-testid="stBaseButton-primary"], [data-testid="stMainBlockContainer"] [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"] {
+  background: var(--vr-fill); border-color: rgb(255 255 255 / 0.16); color: #fff; font-weight: 600; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.st-key-new-chat button[data-testid="stBaseButton-primary"], .st-key-new-chat button[data-testid="stBaseButton-primary"]:not(:disabled):hover {
+  min-height: 2.85rem; color: light-dark(#4A2EA6, #D6CBFF); background: var(--vr-soft) padding-box, linear-gradient(145deg, var(--vr-line-strong), var(--vr-line)) border-box; border: 1px solid transparent;
+}
+.st-key-new-chat button p { font: 700 0.95rem/1 var(--vr-head); }
+[data-testid="stBaseButton-secondary"], [data-testid="stPopoverButton"] { background: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.04)); border-color: var(--vr-line); }
+[data-testid^="stBaseButton-"]:disabled { opacity: 0.5; box-shadow: none; cursor: not-allowed; }
+@media (hover: hover) {
+  :is([data-testid="stBaseButton-primary"], [data-testid="stMainBlockContainer"] [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"]):not(:disabled):hover {
+    background: var(--vr-fill-hover); color: #fff; transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), var(--vr-lift);
+  }
+  :is([data-testid="stBaseButton-secondary"], [data-testid="stPopoverButton"]):not(:disabled):hover { border-color: var(--vr-line-strong); background: var(--vr-tint); color: var(--vr-text); }
+  [data-testid="stBaseButton-tertiary"]:not(:disabled):hover { background: var(--vr-tint); color: var(--vr-text); }
+  [class*="st-key-prompt-"] button:not(:disabled):hover {
+    transform: translateY(-3px); box-shadow: var(--vr-lift); border-color: transparent; background: var(--vr-card) padding-box, var(--vr-edge-hover) border-box;
+  }
+  [class*="st-key-prompt-"] button:not(:disabled):hover::after { transform: translate(3px, -3px); color: var(--vr-accent); opacity: 1; }
+  [class*="st-key-open-"] button:hover::after { transform: translateX(3px); opacity: 1; }
+}
+[data-testid^="stBaseButton-"]:not(:disabled):active, [data-testid="stPopoverButton"]:active { transform: scale(0.98); }
+[class*="st-key-prompt-"] button::after { opacity: 0.6; }
+
+/* deleting looks different from starting something */
+:is([class*="st-key-delete-"], [class*="st-key-remove-"]) button[data-testid="stBaseButton-primary"] { background: linear-gradient(135deg, #B83A5E, #94284E); }
+@media (hover: hover) { :is([class*="st-key-delete-"], [class*="st-key-remove-"]) button[data-testid="stBaseButton-primary"]:not(:disabled):hover { background: linear-gradient(135deg, #C24468, #A23058); } }
+
+/* keyboard focus is always visible; the chat box shows it on the whole input instead (see below) */
+:is(button, summary, a, input, textarea, [role="button"], [role="switch"]):focus-visible { outline: 2px solid var(--vr-accent); outline-offset: 2px; }
 [data-testid="stChatInputTextArea"]:focus-visible { outline: none; }
 
-/* ---- sidebar brand ------------------------------------------------------------------------------ */
-.vr-brand { display: flex; align-items: center; gap: 0.6rem; padding-top: 0.25rem; }
-.vr-brand .vr-ico { font-family: "Material Symbols Rounded"; font-size: 28px; line-height: 1; color: var(--vr-violet);
-  font-feature-settings: "liga"; font-weight: 400; }
-.vr-brand .vr-name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em;
-  background: linear-gradient(120deg, var(--vr-violet), var(--vr-blue)); -webkit-background-clip: text;
-  background-clip: text; color: transparent; }
-
-/* ---- document cards ----------------------------------------------------------------------------- */
+/* ---- sidebar ---------------------------------------------------------------------------------------------------------------- */
+[data-testid="stSidebarHeader"] { height: 2.5rem; margin-bottom: 0; }
+[data-testid="stSidebarUserContent"] { padding-top: 0; }
+[data-testid="stSidebar"] h3 { padding: 0.7rem 0 0.25rem; font: 700 var(--t-meta)/1.4 var(--vr-head); letter-spacing: 0.07em; text-transform: uppercase; color: var(--vr-muted); }
+[class*="st-key-open-"] button { justify-content: flex-start; padding-inline: 0.7rem; border-color: transparent; border-radius: 10px; background: transparent; }
+[class*="st-key-open-"] button > div { flex: 1; justify-content: flex-start; min-width: 0; }
+[class*="st-key-open-"] button::after { --i: var(--i-arrow-right); width: 1rem; height: 1rem; opacity: 0.45; }
+[class*="st-key-open-"] button[data-testid="stBaseButton-secondary"], [class*="st-key-open-"] button[data-testid="stBaseButton-secondary"]:hover {
+  font-weight: 600; border: 1px solid transparent;
+  background: linear-gradient(100deg, light-dark(#E7DFFC, #2B2450), light-dark(#F4F0FE, #171528)) padding-box, linear-gradient(100deg, var(--vr-accent), var(--vr-line) 70%) border-box;
+}
+[class*="st-key-open-"] button[data-testid="stBaseButton-secondary"]::after { display: none; } /* already open: it leads nowhere */
+/* icon-only menus: the label stays for screen readers */
+:is([class*="st-key-edit-"], [class*="st-key-removal-"]) [data-testid="stPopoverButton"] {
+  position: relative; width: 2.5rem; min-width: 2.5rem; padding: 0; justify-content: center; background: transparent; border-color: transparent;
+}
+:is([class*="st-key-edit-"], [class*="st-key-removal-"]) [data-testid="stPopoverButton"] [data-testid="stMarkdownContainer"] {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
 [class*="st-key-doc-"] {
-  background: color-mix(in srgb, currentColor 4%, transparent);
-  transition: border-color 160ms var(--vr-ease), transform 160ms var(--vr-ease);
+  padding: 0.6rem 0.3rem 0.6rem 0.8rem; border: 1px solid transparent !important; border-radius: 12px; background: var(--vr-card) padding-box, linear-gradient(var(--vr-line), var(--vr-line)) border-box;
 }
-[class*="st-key-doc-"]:hover { border-color: var(--vr-edge) !important; }
-[data-testid="stFileUploaderDropzone"] { transition: border-color 160ms var(--vr-ease), background 160ms; }
-[data-testid="stFileUploaderDropzone"]:hover,
-[data-testid="stFileUploaderDropzone"]:focus-within {
-  border-color: var(--vr-edge);
-  background: color-mix(in srgb, var(--vr-violet) 9%, transparent);
+[class*="st-key-doc-"] [data-testid="stMarkdownContainer"] p { font-weight: 500; }
+[class*="st-key-doc-"] [data-testid="stCaptionContainer"] p { font-weight: 400; }
+[data-testid="stSidebar"] [data-testid="stExpander"] details { border-color: var(--vr-line); border-radius: 12px; background: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.025)); }
+[data-testid="stProgressBarTrack"] > div { background: linear-gradient(90deg, #7A58E6, #B78BF5 70%, var(--vr-peach)); }
+/* 80% used: the bar turns amber, and the warning above the chat box says how many are left */
+.st-key-usage-low [data-testid="stProgressBarTrack"] > div { background: linear-gradient(90deg, #D98A2B, #F2C879); }
+.st-key-usage-low [data-testid="stMarkdownContainer"] p { color: light-dark(#8A5A0B, #F2C879); font-weight: 600; }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 2.6rem; padding: 0 0.85rem; border: 1px solid var(--vr-line); border-radius: var(--r-md);
+  background: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.025)); transition: border-color var(--dur-fast), background-color var(--dur-fast);
 }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a::after { content: ""; width: 1rem; height: 1rem; margin-left: auto; background: currentColor; opacity: 0.55; mask: var(--i-chevron-right) center / contain no-repeat; transition: transform var(--dur) var(--vr-ease); }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover { border-color: var(--vr-line-strong); background: var(--vr-tint); }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover::after { transform: translateX(2px); }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] { border-color: var(--vr-line-strong); background: var(--vr-soft); }
 
-/* ---- chat ----------------------------------------------------------------------------------------- */
-[data-testid="stChatMessage"] { animation: vr-enter 240ms var(--vr-ease) both; border-radius: 14px; }
-@keyframes vr-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-/* questions: tinted card; answers: plain with a violet accent edge */
+/* the creator's credit at the end of the sidebar */
+.vr-credit { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--t-small); color: var(--vr-muted); }
+.vr-credit a { color: var(--vr-accent); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--vr-accent) 45%, transparent); text-underline-offset: 3px; transition: text-decoration-color var(--dur-fast), color var(--dur-fast); }
+.vr-credit a::after { content: "↗" / ""; display: inline-block; margin-left: 0.2em; text-decoration: none; transition: transform var(--dur) var(--vr-ease); }
+.vr-credit a:hover { text-decoration-color: currentColor; }
+.vr-credit a:hover::after { transform: translate(2px, -2px); }
+
+[data-testid="stCaptionContainer"] { opacity: 1; }
+[data-testid="stCaptionContainer"], [data-testid="stFileUploaderDropzoneInstructions"], [data-testid="stFileUploaderDropzoneInstructions"] * { color: var(--vr-muted) !important; }
+
+/* ---- upload ------------------------------------------------------------------------------------------------------------------- */
+[data-testid="stFileUploaderDropzone"] {
+  border: 1px solid transparent; border-radius: 16px; background: var(--vr-card) padding-box, linear-gradient(var(--vr-line), var(--vr-line)) border-box;
+  transition: box-shadow 220ms var(--vr-ease);
+}
+[data-testid="stMainBlockContainer"] [data-testid="stFileUploaderDropzone"] { padding: 1.1rem 1.25rem; background: var(--vr-card) padding-box, var(--vr-edge) border-box; }
+[data-testid="stFileUploaderDropzone"]:is(:hover, :focus-within) { background: var(--vr-card) padding-box, var(--vr-edge-hover) border-box; box-shadow: var(--vr-lift); }
+[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] [data-testid="stExpander"] details { border-color: var(--vr-line); border-radius: 14px; background: var(--vr-card); }
+
+[data-testid="stFileChip"] > div:first-child { color: var(--vr-accent); background: var(--vr-tint); }
+
+/* ---- a document is ready: its real figures, above the suggestions ------------------------------------------------------------- */
+.vr-ready { display: grid; justify-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-2); }
+.vr-ready p { display: flex; align-items: center; gap: 0.4rem; margin: 0; font: 700 var(--t-small)/1.4 var(--vr-head); letter-spacing: 0.02em; text-transform: uppercase; color: light-dark(#1F7A55, #7FE0B4); }
+.vr-ready p::before { content: ""; width: 1rem; height: 1rem; background: currentColor; mask: var(--i-circle-check) center / contain no-repeat; }
+.vr-ready ul { display: grid; gap: var(--sp-2); width: 100%; margin: 0; padding: 0; list-style: none; }
+.vr-ready li {
+  position: relative; display: grid; gap: 0.15rem; padding: 0.85rem 1.1rem 0.85rem 3.6rem; border: 1px solid transparent; border-radius: var(--r-lg);
+  background: var(--vr-card) padding-box, var(--vr-edge) border-box; text-align: left;
+}
+.vr-ready li::before {
+  content: ""; position: absolute; top: 50%; left: 1.1rem; width: 1.6rem; height: 1.6rem; margin-top: -0.8rem; background: var(--vr-accent); mask: var(--i-file-text) center / contain no-repeat;
+}
+.vr-ready b { overflow: hidden; font: 700 var(--t-body)/1.35 var(--vr-head); color: var(--vr-text); white-space: nowrap; text-overflow: ellipsis; }
+.vr-ready span { font-size: var(--t-small); color: var(--vr-muted); }
+
+/* ---- messages: questions are bubbles on the right, answers are plain text beside the logo ------------------------------------------- */
+[data-testid="stChatMessage"] { padding: 0.5rem 0; gap: 0.85rem; background: transparent; animation: vr-enter 320ms var(--vr-ease) both; }
+@keyframes vr-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"][aria-label*="from user"]) {
-  background: color-mix(in srgb, var(--vr-violet) 10%, transparent);
+  width: fit-content; max-width: min(85%, 34rem); margin-left: auto; padding: 0.75rem 1.1rem; border: 1px solid transparent; border-radius: 18px 18px 6px 18px;
+  background: linear-gradient(135deg, light-dark(#E9E1FD, #332A63), light-dark(#F3EEFE, #221D40)) padding-box, linear-gradient(135deg, var(--vr-line-strong), var(--vr-line)) border-box;
 }
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"][aria-label*="from assistant"]) {
-  border-left: 2px solid color-mix(in srgb, var(--vr-violet) 45%, transparent);
-}
-/* the answer's avatar breathes only while an answer is being produced (the stop button exists only then) */
-[data-testid="stApp"]:has([data-testid="stChatInputStopButton"])
-  [data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"][aria-label*="from assistant"]):last-of-type
-  [data-testid="stChatMessageAvatarCustom"] {
-  animation: vr-breathe 1.6s ease-in-out infinite;
-}
-@keyframes vr-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.75; } }
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"][aria-label*="from user"]) > :first-child:not([data-testid="stChatMessageContent"]) { display: none; }
+[data-testid="stChatMessageAvatarImage"] { width: 1.9rem; height: 1.9rem; border-radius: 0; }
+[data-testid="stChatMessageContent"] { line-height: 1.7; overflow-wrap: anywhere; }
 
-/* ---- citations and source cards ------------------------------------------------------------------ */
-[data-testid="stExpander"] details {
-  transition: border-color 160ms var(--vr-ease), background 160ms var(--vr-ease);
-}
-[data-testid="stExpander"] details:hover {
-  border-color: var(--vr-edge);
-  background: color-mix(in srgb, var(--vr-violet) 6%, transparent);
-}
-[data-testid="stExpander"] details[open] > :not(summary) { animation: vr-fade 200ms var(--vr-ease) both; }
-@keyframes vr-fade { from { opacity: 0; } to { opacity: 1; } }
-/* page numbers and similarity scores are code spans: keep them compact */
-[data-testid="stExpander"] summary code, [data-testid="stCaptionContainer"] code {
-  font-size: 0.78rem; padding: 0.05rem 0.35rem; border-radius: 6px;
-}
+/* answers: Markdown */
+[data-testid="stChatMessageContent"] :is(h1, h2, h3, h4, h5, h6) { margin: 0; padding: 1rem 0 0.3rem; font: 700 var(--t-heading)/1.35 var(--vr-head); letter-spacing: -0.02em; color: var(--vr-text); }
+[data-testid="stChatMessageContent"] :is(h1, h2) { font-size: var(--t-title); font-weight: 800; }
+[data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] > :first-child:is(h1, h2, h3, h4, h5, h6, [data-testid="stHeading"]), [data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] > :first-child :is(h1, h2, h3) { padding-top: 0; }
+[data-testid="stChatMessageContent"] strong { font-weight: 650; color: var(--vr-text); }
+[data-testid="stChatMessageContent"] :is(ul, ol) { padding-left: 1.35rem; }
+[data-testid="stChatMessageContent"] li { margin: 0.4rem 0; padding-left: 0.2rem; }
+[data-testid="stChatMessageContent"] li::marker { color: var(--vr-accent); font-weight: 700; }
+[data-testid="stChatMessageContent"] blockquote { border-left: 3px solid var(--vr-line-strong); color: var(--vr-muted); }
 
-/* ---- microphone: a soft ring pulses while recording (Cancel is visible only then) ------------------ */
-[data-testid="stChatInput"] { position: relative; border-radius: 14px; transition: box-shadow 200ms var(--vr-ease); }
-[data-testid="stChatInput"]:focus-within { box-shadow: 0 0 0 1px var(--vr-edge); }
+/* time and details under a message (composer.js shows the time in the visitor's time zone) */
+.vr-meta { font-size: var(--t-meta); line-height: 1.4; color: var(--vr-muted); }
+[data-testid="stChatMessageContent"][aria-label*="from user"] .vr-meta { margin-top: -0.35rem; text-align: right; }
+[class*="st-key-actions-"] { gap: var(--sp-2); }
+/* where the answer will appear, until its first words arrive */
+.vr-skeleton { display: grid; gap: 0.65rem; padding: 0.35rem 0; }
+.vr-skeleton i { height: 0.8rem; border-radius: 6px; background: linear-gradient(90deg, var(--vr-tint), color-mix(in srgb, var(--vr-accent) 24%, transparent), var(--vr-tint)); background-size: 200% 100%; animation: vr-shimmer 1.4s linear infinite; }
+.vr-skeleton i:nth-child(1) { width: 92%; } .vr-skeleton i:nth-child(2) { width: 78%; } .vr-skeleton i:nth-child(3) { width: 54%; }
+@keyframes vr-shimmer { to { background-position: -200% 0; } }
+
+/* citations and their sources */
+[data-testid="stChatMessage"] .stMarkdownBadge[role="button"] { cursor: pointer; transition: background-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast) var(--vr-ease); }
+[data-testid="stChatMessage"] .stMarkdownBadge[role="button"]:hover { background: color-mix(in srgb, var(--vr-accent) 30%, transparent) !important; transform: translateY(-1px); }
+[data-testid="stChatMessage"] .stMarkdownBadge[role="button"]:active { transform: scale(0.94); }
+[data-testid="stChatMessage"] .stMarkdownBadge:focus-visible { outline: 2px solid var(--vr-accent); outline-offset: 2px; }
+[data-testid="stChatMessage"] .stMarkdownBadge { /* Streamlit sets its colours inline */
+  display: inline-block; min-width: 1.55em; padding: 0.06em 0.42em; margin-inline: 0.25em 0; border-radius: 7px; text-align: center; font: 600 0.75em/1.5 "JetBrains Mono", monospace !important;
+  color: light-dark(#452A9E, #DAD1FF) !important; background: color-mix(in srgb, var(--vr-accent) 17%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vr-accent) 38%, transparent);
+}
+.vr-sources { display: flex; align-items: center; gap: 0.5rem; padding-top: 0.4rem; font: 700 0.9375rem/1.4 var(--vr-head); color: var(--vr-text); }
+.vr-sources::before { --i: var(--i-quote); width: 1rem; height: 1rem; color: var(--vr-accent); }
+[class*="st-key-sources-"] details {
+  border: 1px solid transparent; border-radius: 12px; background: var(--vr-card) padding-box, linear-gradient(var(--vr-line), var(--vr-line)) border-box; transition: box-shadow 220ms var(--vr-ease);
+}
+[class*="st-key-sources-"] details:is(:hover, [open]) { background: var(--vr-card) padding-box, var(--vr-edge) border-box; }
+[class*="st-key-sources-"] summary :is([data-testid="stExpanderIcon"], [data-testid="stIconMaterial"]) { color: var(--vr-accent); }
+[data-testid="stExpander"] details[open] > :not(summary) { animation: vr-fade 220ms var(--vr-ease) both; }
+@keyframes vr-fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+[data-testid="stExpander"] summary::after { --i: var(--i-chevron-right); width: 1rem; height: 1rem; margin-left: auto; opacity: 0.6; transition: transform 200ms var(--vr-ease); }
+[data-testid="stExpander"] details[open] > summary::after { transform: rotate(90deg); }
+[data-testid="stExpander"] summary code, [data-testid="stCaptionContainer"] code { font-size: 0.78rem; padding: 0.05rem 0.4rem; border-radius: 6px; color: inherit; background: var(--vr-tint); }
+
+/* ---- the source panel: at the side on wide screens, a sheet from the bottom on phones ------------------------------------------- */
+.st-key-context-panel {
+  position: fixed; z-index: 100; top: 4.25rem; right: var(--sp-4); bottom: var(--sp-4); width: min(25rem, calc(100vw - 2rem)); box-sizing: border-box;
+  overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.25rem 1.25rem; border: 1px solid transparent; border-radius: var(--r-xl);
+  background: var(--vr-card) padding-box, var(--vr-edge) border-box; box-shadow: var(--vr-panel-shadow); animation: vr-panel-in var(--dur) var(--vr-ease) both;
+}
+@keyframes vr-panel-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.vr-panel-title { flex: 1; margin: 0; padding: 0; font: 800 var(--t-title)/1.2 var(--vr-head); letter-spacing: -0.02em; color: var(--vr-text); }
+.vr-panel-title small { display: block; margin-top: 0.2rem; font: 400 var(--t-meta)/1.4 var(--st-font, Inter, sans-serif); letter-spacing: 0; color: var(--vr-muted); }
+.st-key-context-close button { width: 2.5rem; min-width: 2.5rem; padding: 0; justify-content: center; }
+.st-key-context-close button [data-testid="stMarkdownContainer"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.st-key-context-text { padding: 0.9rem 1rem; border-radius: var(--r-md); background: var(--vr-tint); font-size: 0.9375rem; line-height: 1.7; }
+@media (min-width: 1200px) { /* room for both: the conversation, top bar and chat box move aside instead of being covered */
+  .stMain:has(.st-key-context-panel) { padding-right: 26.5rem; }
+}
+@media (max-width: 640px) {
+  .st-key-context-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 75dvh; border-radius: var(--r-xl) var(--r-xl) 0 0; animation-name: vr-sheet-in; z-index: 1000; }
+}
+@keyframes vr-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+
+/* switching to another conversation: it fades in, the top bar stays */
+:root[data-vr-switch] [data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlock"] > :not(:has(.vr-bar)) { animation: vr-fade-in 320ms var(--vr-ease) both; }
+@keyframes vr-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---- composer -------------------------------------------------------------------------------------------------------------------------- */
+[data-testid="stChatInput"] { position: relative; border-radius: 20px; transition: box-shadow 200ms var(--vr-ease); box-shadow: 0 18px 44px -26px light-dark(rgb(84 52 178 / 0.5), rgb(60 35 190 / 0.9)); }
+[data-testid="stChatInput"] > div { border: 1px solid transparent; border-radius: 20px; background: var(--vr-card) padding-box, var(--vr-edge) border-box; }
+[data-testid="stChatInput"]:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--vr-accent) 28%, transparent), 0 18px 44px -26px light-dark(rgb(84 52 178 / 0.5), rgb(60 35 190 / 0.9)); }
+[data-testid="stChatInput"]:focus-within > div { background: var(--vr-card) padding-box, var(--vr-edge-hover) border-box; }
+[data-testid="stChatInputSubmitButton"]:not(:disabled) { background: var(--vr-fill); color: #fff; }
+:is([data-testid="stChatInputMicButton"], [data-testid="stChatInputSubmitButton"]) { transition: transform 160ms var(--vr-ease), background-color 160ms, color 160ms; }
+:is([data-testid="stChatInputMicButton"], [data-testid="stChatInputSubmitButton"]):not(:disabled):hover { transform: scale(1.06); }
+[data-testid="stChatInputMicButton"]:not(:disabled):hover { color: var(--vr-accent); }
+/* while an answer is written, Stop covers the send button, whatever started the question */
+[data-testid="stBottomBlockContainer"] > [data-testid="stVerticalBlock"] { position: relative; }
+.st-key-stop-answer { position: absolute; z-index: 2; right: 1.05rem; bottom: 0.8rem; width: 2rem !important; }
+.st-key-stop-answer button, .st-key-stop-answer button[data-testid]:not(:disabled):is(:hover, :active, :focus) { width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: var(--vr-accent); color: #fff; }
+.st-key-stop-answer button:hover { transform: scale(1.06); }
+.st-key-stop-answer button::before { content: ""; width: 0.625rem; height: 0.625rem; border-radius: 2px; background: currentColor; }
+.st-key-stop-answer button > div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (hover: hover) and (min-width: 641px) and (min-height: 761px) {
+  [data-testid="stBottomBlockContainer"] { padding-bottom: 0.9rem; }
+  [data-testid="stBottomBlockContainer"]::after { content: "Enter to send · Shift + Enter for a new line"; display: block; padding: 0.55rem 0.35rem 0; font-size: 0.75rem; color: var(--vr-muted); }
+}
+/* a soft ring while recording (Cancel is visible only then) */
 [data-testid="stChatInput"]:has([data-testid="stChatInputCancelButton"])::after {
-  content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
-  border: 2px solid #FB7185; animation: vr-ring 1.4s ease-out infinite;
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; border: 2px solid var(--vr-peach); animation: vr-ring 1.6s ease-out infinite;
 }
-@keyframes vr-ring { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.035, 1.25); opacity: 0; } }
+@keyframes vr-ring { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.02, 1.2); opacity: 0; } }
 
-/* ---- reduced motion: no movement, no loops ------------------------------------------------------------ */
+/* ---- pages: Privacy & data and About ---------------------------------------------------------------------------------------------- */
+.stMain:has(.vr-page-head, .vr-about-hero) [data-testid="stMainBlockContainer"] { max-width: 58rem; padding-bottom: 4rem; }
+.st-key-back { margin-top: var(--sp-5); }
+.st-key-back [data-testid="stPageLink"] a { width: fit-content; padding: 0.3rem 0.75rem 0.3rem 0.55rem; border-radius: 999px; border: 1px solid var(--vr-line); }
+.st-key-back [data-testid="stPageLink"] a:hover { border-color: var(--vr-line-strong); background: var(--vr-tint); }
+.st-key-back [data-testid="stPageLink"] a:hover [data-testid="stIconMaterial"] { transform: translateX(-2px); }
+.st-key-back [data-testid="stIconMaterial"] { transition: transform var(--dur) var(--vr-ease); }
+.vr-page-head { padding: var(--sp-5) 0 var(--sp-4); }
+.vr-page-head p, .vr-about-hero p { margin: 0 0 0.6rem; font: 700 var(--t-meta)/1.4 var(--vr-head); letter-spacing: 0.08em; text-transform: uppercase; color: var(--vr-accent); }
+.vr-page-head h1, .vr-about-hero h1 { margin: 0; padding: 0; font: 800 var(--t-page)/1.08 var(--vr-head); letter-spacing: -0.035em; color: var(--vr-text); }
+:is(.vr-page-head, .vr-hero) h1 em, .vr-motto {
+  font-family: var(--vr-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: transparent; background-clip: text; -webkit-background-clip: text;
+  background-image: linear-gradient(100deg, light-dark(#5B3CC4, #CFC4FF), light-dark(#8A45CF, #A98BFF) 55%, light-dark(#C2478F, #FFBFA6));
+}
+.vr-page-head > span, .vr-about-hero > span { display: block; max-width: 40rem; margin-top: 0.8rem; font-size: 1.0625rem; line-height: 1.6; color: var(--vr-muted); }
+.vr-section { margin: 0; padding: 0 0 0.35rem; font: 700 var(--t-section)/1.3 var(--vr-head); letter-spacing: -0.02em; color: var(--vr-text); }
+[class*="st-key-page-"] {
+  padding: 1.15rem 1.3rem 0.6rem; border: 1px solid transparent; border-radius: var(--r-lg);
+  background: var(--vr-card) padding-box, linear-gradient(var(--vr-line), var(--vr-line)) border-box;
+}
+[class*="st-key-page-"] [data-testid="stMarkdownContainer"] :is(p, li) { font-size: var(--t-secondary); line-height: 1.65; color: var(--vr-muted); }
+[class*="st-key-page-"] [data-testid="stMarkdownContainer"] strong { color: var(--vr-text); font-weight: 600; }
+[class*="st-key-page-"] .vr-section { display: flex; align-items: center; gap: 0.55rem; font-size: var(--t-heading); }
+[class*="st-key-page-"] .vr-section::before { content: ""; flex: none; width: 1.1rem; height: 1.1rem; background: var(--vr-accent); mask: var(--i) center / contain no-repeat; }
+.st-key-page-pdfs { --i: var(--i-file-text); }
+.st-key-page-chats { --i: var(--i-message-square); }
+.st-key-page-voice { --i: var(--i-mic); }
+.st-key-page-deleted { --i: var(--i-eraser); }
+.st-key-page-browser { --i: var(--i-shield-check); }
+.st-key-page-limits { --i: var(--i-sliders); }
+.st-key-page-services { --i: var(--i-layers); }
+.st-key-page-controls { --i: var(--i-trash); padding-bottom: 1.15rem; }
+.st-key-page-approach { --i: var(--i-shield-check); }
+[class*="st-key-page-"] table { font-size: var(--t-secondary); }
+.st-key-link-privacy-more { --i: var(--i-shield-check); }
+
+/* About: the logo, name and motto, then what it does and what it is built with. Nothing here is clickable but the links. */
+.vr-about-hero { display: grid; justify-items: start; padding: var(--sp-5) 0 var(--sp-5); }
+.vr-about-hero .vr-mark { --ring: 0.62; width: 7.5rem; height: 7.5rem; margin: 0 0 var(--sp-5) -0.5rem; }
+.vr-about-hero .vr-logo { filter: drop-shadow(0 0 20px color-mix(in srgb, var(--halo) 60%, transparent)); }
+.vr-motto { display: block; margin-top: 0.5rem; font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem); line-height: 1.3; }
+.stHtml :is(ul.vr-cards, ul.vr-stack) { display: grid; gap: var(--sp-3); margin: 0 0 var(--sp-5); padding: 0; list-style: none; }
+.stHtml :is(.vr-cards, .vr-stack) li { margin: 0; }
+.vr-cards { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.vr-cards li { display: grid; gap: 0.3rem; padding: 1rem 1.1rem; border: 1px solid var(--vr-line); border-radius: var(--r-lg); background: var(--vr-card); }
+.vr-cards b, .vr-stack b { font: 700 var(--t-body)/1.35 var(--vr-head); letter-spacing: -0.01em; color: var(--vr-text); }
+.vr-cards span, .vr-stack span { font-size: var(--t-secondary); line-height: 1.55; color: var(--vr-muted); }
+.stHtml ul.vr-stack { gap: 0; border: 1px solid var(--vr-line); border-radius: var(--r-lg); background: var(--vr-card); overflow: hidden; }
+.vr-stack li { display: grid; grid-template-columns: 12rem 1fr; gap: var(--sp-4); padding: 0.8rem 1.1rem; }
+.vr-stack li + li { border-top: 1px solid var(--vr-line); }
+.vr-creator { margin-top: var(--sp-5); padding: 1.15rem 1.3rem 1.25rem; border: 1px solid transparent; border-radius: var(--r-lg); background: var(--vr-card) padding-box, var(--vr-edge) border-box; }
+.vr-creator p { margin: 0.2rem 0 0.9rem; color: var(--vr-muted); }
+.vr-creator b { color: var(--vr-text); font-weight: 600; }
+.vr-creator a {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 1rem; border-radius: 12px; font: 600 var(--t-secondary)/1 var(--vr-head);
+  color: #fff; text-decoration: none; background: var(--vr-fill); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18); transition: transform var(--dur-fast) var(--vr-ease), box-shadow var(--dur) var(--vr-ease);
+}
+.vr-creator a::after { content: "↗" / ""; transition: transform var(--dur) var(--vr-ease); }
+.vr-creator a:hover { color: #fff; background: var(--vr-fill-hover); transform: translateY(-1px); box-shadow: var(--vr-lift); }
+.vr-creator a:hover::after { transform: translate(2px, -2px); }
+@media (max-width: 640px) {
+  .vr-stack li { grid-template-columns: 1fr; gap: 0.15rem; }
+  [class*="st-key-page-"] { padding-inline: 1rem; }
+}
+
+/* ---- sources: per document and page, compact until opened ------------------------------------------------------------------------- */
+.vr-src { display: grid; gap: var(--sp-2); margin-top: var(--sp-1); }
+.vr-src-doc { padding: 0.75rem 0.85rem 0.6rem; border: 1px solid var(--vr-line); border-radius: var(--r-md); background: var(--vr-card); }
+.vr-src-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; margin: 0 0 0.4rem; }
+.vr-src-name b { overflow: hidden; font: 700 var(--t-secondary)/1.4 var(--vr-head); color: var(--vr-text); text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.vr-src-name span { font-size: var(--t-meta); color: var(--vr-muted); }
+.vr-src details > summary {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 2.25rem; padding: 0.3rem 0.5rem; border-radius: var(--r-sm); cursor: pointer; list-style: none;
+  font-size: var(--t-small); color: var(--vr-muted); transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+.vr-src details > summary::-webkit-details-marker { display: none; }
+.vr-src details > summary::after { content: ""; flex: none; width: 0.95rem; height: 0.95rem; margin-left: auto; background: currentColor; opacity: 0.6; mask: var(--i-chevron-right) center / contain no-repeat; transition: transform var(--dur) var(--vr-ease); }
+.vr-src details[open] > summary::after { transform: rotate(90deg); }
+.vr-src details > summary:hover { background: var(--vr-tint); color: var(--vr-text); }
+.vr-src summary b { font: 600 var(--t-small)/1.3 var(--vr-head); color: var(--vr-text); }
+.vr-src-nums { display: flex; gap: 0.25rem; }
+.vr-src i { display: inline-grid; place-items: center; min-width: 1.45rem; height: 1.25rem; padding: 0 0.3rem; box-sizing: border-box; border-radius: 6px; font: 600 0.6875rem/1 "JetBrains Mono", monospace; font-style: normal; color: light-dark(#452A9E, #DAD1FF); background: color-mix(in srgb, var(--vr-accent) 17%, transparent); }
+.vr-src blockquote { margin: 0.35rem 0 0.6rem 0.5rem; padding: 0.6rem 0.8rem; border: 0; border-left: 2px solid var(--vr-line-strong); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--vr-tint); animation: vr-fade 220ms var(--vr-ease) both; }
+.vr-src blockquote header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.3rem; font-size: var(--t-meta); color: var(--vr-muted); }
+.vr-src blockquote p { margin: 0; font-size: var(--t-secondary); line-height: 1.65; color: var(--vr-text); white-space: pre-line; }
+.vr-src code { padding: 0.05rem 0.35rem; border-radius: 5px; font-size: 0.6875rem; background: var(--vr-tint); }
+.vr-match.is-green { color: light-dark(#1F7A55, #7FE0B4); }
+.vr-match.is-violet { color: var(--vr-accent); }
+.vr-match.is-orange { color: light-dark(#A8591A, #F2B27A); }
+.vr-src-more > summary, .vr-src-others > summary { font-weight: 600; color: var(--vr-accent) !important; }
+.vr-src-others { padding: 0.1rem 0.35rem; border: 1px dashed var(--vr-line); border-radius: var(--r-md); }
+.vr-src-others[open] { padding-bottom: 0.5rem; }
+.vr-src-others .vr-src-doc { margin-top: var(--sp-2); }
+
+/* ---- answers: code and tables ---------------------------------------------------------------------------------------------------- */
+[data-testid="stChatMessageContent"] pre { border: 1px solid var(--vr-line); border-radius: var(--r-md); }
+[data-testid="stChatMessageContent"] :not(pre) > code { padding: 0.1rem 0.35rem; border-radius: 6px; font-size: 0.85em; background: var(--vr-tint); color: inherit; }
+[data-testid="stChatMessageContent"] table { font-size: var(--t-secondary); }
+
+/* ---- the mode switch and PureVoice --------------------------------------------------------------------------------------------- */
+[data-testid="stBottomBlockContainer"] [data-testid="stButtonGroup"] { margin-bottom: 0.15rem; }
+[data-testid="stBottomBlockContainer"] button[data-variant="segmented_control"] {
+  min-height: 2.1rem; padding-inline: 0.95rem; border-color: var(--vr-line); color: var(--vr-muted); background: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.03));
+}
+[data-testid="stBottomBlockContainer"] button[data-variant="segmented_control"] p { font: 600 var(--t-small)/1 var(--vr-head); }
+[data-testid="stBottomBlockContainer"] button[data-variant="segmented_control"]:hover { color: var(--vr-text); background: var(--vr-tint); }
+[data-testid="stBottomBlockContainer"] button[data-variant="segmented_control"][aria-checked="true"] {
+  border-color: var(--vr-line-strong); color: light-dark(#4A2EA6, #D6CBFF); background: var(--vr-soft);
+}
+[data-testid="stBottomBlockContainer"]:not(:has([data-testid="stChatInput"]))::after { display: none !important; }
+:root[data-vr-voice="listening"] [data-testid="stApp"], :root[data-vr-voice="hearing"] [data-testid="stApp"] {
+  --wave: vr-listen; --wave-t: 1.1s; --c1: light-dark(#F0906C, #FFC4AE); --c2: light-dark(#9A3FC8, #B46BF0); --halo: var(--vr-peach); --status: "Listening"; --dot: light-dark(#D9603A, #FFB294);
+}
+:root[data-vr-voice="processing"] [data-testid="stApp"] { --wave: vr-process; --wave-t: 1.2s; --status: "Processing"; --dot: var(--vr-accent); }
+
+/* ---- the end-of-page marker (composer.js) ----------------------------------------------------------------------------------------- */
+[data-testid="stElementContainer"]:has(> .stHtml > .vr-end) { display: none; }
+
+/* ---- phones and short windows ------------------------------------------------------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  .vr-hero::before { inset: -6rem 0; }
+  .vr-hero p { font-size: 1.0625rem; }
+  [class*="st-key-prompt-"] button { height: 4.5rem; }
+  .vr-bar { gap: 0.6rem; padding-inline: 1rem; }
+  .vr-bar-title small, .vr-bar-brand b { display: none; }
+}
+@media (max-height: 880px) {
+  .vr-mark { --ring: 0.8; }
+  .vr-hero .vr-logo { --size: 58px !important; }
+  .vr-hero .vr-mark { margin-top: 1.9rem; }
+  .vr-hero h1 { margin-top: 1.6rem; }
+  [class*="st-key-prompt-"] button { height: 4.5rem; }
+}
+@media (max-height: 760px) and (min-width: 641px) {
+  :root { --t-display: 3.25rem; }
+  .vr-mark { --ring: 0.62; }
+  .vr-hero { padding-bottom: 0; }
+  .vr-hero .vr-logo { --size: 46px !important; }
+  .vr-hero .vr-mark { margin-top: 1.2rem; }
+  .vr-hero h1 { margin-top: 1.1rem; }
+  [class*="st-key-prompt-"] button { height: 3.9rem; }
+  [data-testid="stMainBlockContainer"] [data-testid="stFileUploaderDropzone"] { padding-block: 0.6rem; }
+}
+@media (max-height: 760px) { .vr-splash { --ring: 1; } }
+@media (max-width: 640px) {
+  [data-testid="stChatMessage"] { gap: 0.6rem; }
+  [data-testid="stChatMessage"]:has([data-testid="stChatMessageContent"][aria-label*="from user"]) { max-width: 92%; }
+}
+@media (pointer: coarse) {
+  [data-testid^="stBaseButton-"]:not([data-testid="stBaseButton-headerNoPadding"]), [data-testid="stPopoverButton"] { min-height: 2.75rem; min-width: 2.75rem; }
+}
+
+/* ---- reduced motion: no movement, no loops; the logo still shows its state by colour --------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  [data-testid^="stBaseButton-"]:hover, [data-testid^="stBaseButton-"]:active,
-  [data-testid="stPopoverButton"]:hover, [data-testid="stPopoverButton"]:active { transform: none; }
+  button, button::after { transform: none !important; }
+  .vr-splash { animation: vr-give-up 0s 45s forwards !important; }
 }

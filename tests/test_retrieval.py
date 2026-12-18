@@ -4,7 +4,7 @@ import pytest
 
 from fakes import FakeEmbedder
 from voicerag.chunking import Chunk
-from voicerag.retrieval import Retriever, is_overview_question
+from voicerag.retrieval import OVERVIEW_PASSAGES, Retriever, is_overview_question
 from voicerag.vector_store import VectorStore
 
 TEXTS = {
@@ -84,7 +84,7 @@ def test_overview_includes_opening_summary_and_later_pages_in_order():
     pages = ["Annual Report", "Annual Report", *[words(i) for i in range(3, 40)], "Conclusion " + words(99)]
     found = build({"A": pages}, min_score=0.9).retrieve("What is this document about?")
     numbers = [c.page for c in found]
-    assert {c.match for c in found} == {"overview"} and len(found) <= 8
+    assert {c.match for c in found} == {"overview"} and len(found) <= OVERVIEW_PASSAGES
     assert numbers == sorted(numbers) and numbers[0] == 1
     assert 2 not in numbers  # the repeated title page doesn't use up a place
     assert {3, 4} <= set(numbers) and 40 in numbers and any(5 < n < 40 for n in numbers)

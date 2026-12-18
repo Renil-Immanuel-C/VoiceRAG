@@ -34,7 +34,8 @@ def explain_error(exc: Exception, service: str, model: str) -> str:
         # Groq says "per day" in the message; Cloudflare uses error code 3036 for its daily allowance.
         details = str(exc).lower()
         if "per day" in details or "3036" in details or "daily" in details:
-            return f"Today's free allowance for the {service} service is used up. It becomes available again within a day."
+            logger.warning("%s: the provider's daily quota is used up", service)  # for the owner, not for visitors
+            return f"The {service} service isn't available right now. It should be back within a day."
         return f"The {service} service is busy or its per-minute limit was reached. Wait a minute and try again."
     if isinstance(exc, (openai.NotFoundError, openai.BadRequestError)) and "model" in str(exc).lower():
         return f"The {service} service could not use the model '{model}'."

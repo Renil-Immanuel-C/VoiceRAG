@@ -31,6 +31,7 @@ def escape_markdown(text: str) -> str:
 
 
 _CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
+_BOLD_LINE = re.compile(r"^\*\*([^*\n]+?):?\*\*:?[ \t]*(?=\n)", re.MULTILINE)  # a line of bold text with more text below it
 
 
 def answer_markdown(text: str) -> str:
@@ -40,6 +41,7 @@ def answer_markdown(text: str) -> str:
     the model was tricked into writing would make the browser send data to its address without a click.
     Citation markers like [1] are shown as small badges. Display only: the stored answer text is unchanged.
     """
+    text = _BOLD_LINE.sub(r"### \1", text)  # the model often writes its headings this way
     text = text.replace("](", "] (").replace("]:", r"]\:").replace("$", r"\$")
     return _CITATION.sub(r":blue-badge[\1]", text)
 

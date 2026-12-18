@@ -65,3 +65,9 @@ def test_model_output_cannot_load_images_or_show_links():
     ):
         shown = answer_markdown(attack)
         assert "](" not in shown and "]:" not in shown
+
+
+def test_lines_of_bold_text_become_headings():
+    assert answer_markdown("**What to do:**\nPay by May.\n\n**Dates**  \n- 1 May") == "### What to do\nPay by May.\n\n### Dates\n- 1 May"
+    for text in ("**24 months**", "**Rent:** 672 pounds\nmore", "- **Rent**\n- **Repairs**\n"):  # an answer, a label, a list
+        assert answer_markdown(text) == text

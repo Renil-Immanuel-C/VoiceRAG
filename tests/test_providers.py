@@ -28,8 +28,8 @@ def api_error(cls, code, message="raw provider text"):
 FAILURES = [
     (api_error(openai.AuthenticationError, 401, "Incorrect key gsk_secret"), "rejected the app's API key"),
     (api_error(openai.RateLimitError, 429, "Limit 30 requests per minute"), "per-minute limit"),
-    (api_error(openai.RateLimitError, 429, "Limit 100 requests per day (RPD)"), "Today's free allowance"),
-    (api_error(openai.RateLimitError, 429, "3036: used up your daily free allocation"), "Today's free allowance"),
+    (api_error(openai.RateLimitError, 429, "Limit 100 requests per day (RPD)"), "should be back within a day"),
+    (api_error(openai.RateLimitError, 429, "3036: used up your daily free allocation"), "should be back within a day"),
     (api_error(openai.InternalServerError, 503), "returned an error"),
     (api_error(openai.NotFoundError, 404, "model does not exist"), "could not use the model"),
     (api_error(openai.NotFoundError, 404, "could not route to the account"), "check its configuration"),
@@ -164,7 +164,8 @@ def test_answer_service_failures_before_and_during_streaming(error, expected):
 
 def test_failed_rewriting_falls_back_to_the_original_question():
     gen = Generator(ApiChatModel("m", StubChat(error=api_error(openai.RateLimitError, 429))))
-    assert gen.condense_question("and then?", [{"role": "user", "content": "x"}]) == "and then?"
+    request = gen.understand("and then?", [{"role": "user", "content": "x"}], [])
+    assert request.question == "and then?" and request.kind == "general"  # the strict evidence check still applies
 
 
 def test_model_list_keeps_only_chat_models():
@@ -274,3 +275,50 @@ def test_providers_can_be_changed_by_configuration(monkeypatch):
     assert str(make_embedder(s)._client.base_url) == "https://embed.test/v1/"
     assert make_generator(s)._chat.model == "their-model"
     assert provider_name(s.llm_base_url) == "llm.test" and provider_name(Settings().llm_base_url) == "Groq"
+
+
+# ---- the app-wide daily budget -------------------------------------------------------
+def test_no_request_is_sent_once_the_app_budget_is_used_up():
+    from voicerag.limits import APP_LIMIT_MESSAGE, AppBudget
+
+    budget = AppBudget(2)
+    stub = StubChat((None, "Fact [1]"))
+    model = ApiChatModel("m", stub, budget=budget)
+    model.complete([])
+    assert list(model.stream([])) == [("token", "Fact [1]")]
+    with pytest.raises(GenerationError, match="usage limit for today"):
+        model.complete([])
+    with pytest.raises(GenerationError) as raised:
+        list(model.stream([]))
+    assert str(raised.value) == APP_LIMIT_MESSAGE and len(stub.requests) == 2
+
+
+def test_transcriptions_share_the_budget_but_silence_costs_nothing():
+    from voicerag.limits import AppBudget
+
+    budget = AppBudget(1)
+    stub = StubSpeech()
+    speech = Transcriber("w", stub, budget=budget)
+    assert speech.transcribe(wav(amplitude=0)) == "" and not budget.exhausted  # silent: nothing sent, nothing counted
+    assert speech.transcribe(wav()) == "What is transfer learning?"
+    with pytest.raises(TranscriptionError, match="usage limit"):
+        speech.transcribe(wav())
+    assert len(stub.requests) == 1
+
+
+def test_without_a_budget_nothing_changes():
+    stub = StubChat((None, "x"))
+    assert all(ApiChatModel("m", stub).complete([]) == "x" for _ in range(50))
+
+
+def test_spoken_turns_from_the_browser_are_checked():
+    import base64
+
+    from voicerag.speech_to_text import MAX_AUDIO_BYTES, decode_turn
+
+    audio = wav()
+    assert decode_turn({"id": "t1", "audio": base64.b64encode(audio).decode()}) == ("t1", audio)
+    assert decode_turn({"id": "x" * 500, "audio": base64.b64encode(b"RIFF").decode()})[0] == "x" * 64
+    for bad in (None, "text", [], {"id": "t"}, {"audio": "UklGRg=="}, {"id": 5, "audio": "UklGRg=="}, {"id": "t", "audio": "not base64!"},
+                {"id": "t", "audio": ""}, {"id": "", "audio": "UklGRg=="}, {"id": "t", "audio": "A" * (MAX_AUDIO_BYTES * 2)}):
+        assert decode_turn(bad) is None, bad

@@ -1,4 +1,4 @@
 Self-hosted fonts (latin subset, WOFF2), so the app makes no font CDN requests at runtime.
-Downloaded once from the @fontsource npm packages (via cdn.jsdelivr.net):
-  inter@5.2.5, space-grotesk@5.2.8, jetbrains-mono@5.2.5
-All three families are licensed under the SIL Open Font License 1.1 (see LICENSE-*.txt).
+Downloaded once from the @fontsource npm packages:
+  inter@5.2.5, jetbrains-mono@5.2.5, @fontsource-variable/manrope@5.2.6, @fontsource/dm-serif-display@5.2.5
+All four families are licensed under the SIL Open Font License 1.1 (see LICENSE-*.txt).

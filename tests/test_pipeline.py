@@ -60,6 +60,22 @@ def test_passage_limit_is_checked_before_using_the_embedding_quota(make_pdf, sto
     assert emb.document_calls == 0 and store.count() == 0
 
 
+def test_stages_are_reported_when_they_start(make_pdf, store):
+    seen = []
+
+    class Recording(FakeEmbedder):
+        def embed_documents(self, texts, on_progress=None):
+            seen.append("service called")
+            return super().embed_documents(texts, on_progress)
+
+    data = make_pdf("a.pdf", ["One."]).read_bytes()
+    index_pdf_bytes("a.pdf", data, Settings(), Recording(), store, on_stage=seen.append)
+    assert seen == ["extracting", "embedding", "service called", "storing"]
+    with pytest.raises(PDFReadError):
+        index_pdf_bytes("b.pdf", b"nonsense", Settings(), Recording(), store, on_stage=seen.append)
+    assert seen[4:] == ["extracting"]  # no later stage is claimed
+
+
 def test_progress_is_reported(make_pdf, store):
     seen = []
     data = make_pdf("a.pdf", ["One.", "Two."]).read_bytes()

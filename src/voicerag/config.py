@@ -51,10 +51,15 @@ class Settings:
     max_pdf_mb: int = 25  # keep in step with maxUploadSize in .streamlit/config.toml
     max_pages: int = 400
     max_chunks: int = 2000  # per document
-    max_documents: int = 5  # per session
+    max_documents: int = 5  # per session, across all its chats: this caps the memory one visitor can use
+    max_chats: int = 5  # per session
     pdf_timeout_s: int = 60
     max_audio_s: int = 60
-    max_questions_per_hour: int = 20  # per session; also applied to recordings
+    questions_per_day: int = 20  # per visitor and UTC day; a soft limit, see limits.py
+    max_questions_per_hour: int = 20  # attempts per session, including failed ones; also applied to recordings
+    # Requests to the AI provider (answers, request sorting, transcriptions) by all visitors together per UTC day, so the app
+    # can't use up a free quota that other projects share. In memory: a restart starts it again. 0 means no limit.
+    llm_requests_per_day: int = 300
 
     def __post_init__(self) -> None:
         if self.chunk_size <= 0:
@@ -111,7 +116,10 @@ class Settings:
             max_pages=number("MAX_PAGES", d.max_pages),
             max_chunks=number("MAX_CHUNKS", d.max_chunks),
             max_documents=number("MAX_DOCUMENTS", d.max_documents),
+            max_chats=number("MAX_CHATS", d.max_chats),
             pdf_timeout_s=number("PDF_TIMEOUT_S", d.pdf_timeout_s),
             max_audio_s=number("MAX_AUDIO_S", d.max_audio_s),
+            questions_per_day=number("QUESTIONS_PER_DAY", d.questions_per_day),
             max_questions_per_hour=number("MAX_QUESTIONS_PER_HOUR", d.max_questions_per_hour),
+            llm_requests_per_day=number("LLM_REQUESTS_PER_DAY", d.llm_requests_per_day),
         )

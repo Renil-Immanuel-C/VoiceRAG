@@ -24,6 +24,7 @@ class DocumentInfo:
     doc_id: str
     doc_name: str
     chunk_count: int
+    pages: int = 0  # number of the last page that has text
 
 
 @dataclass(frozen=True)
@@ -94,6 +95,18 @@ class VectorStore:
             metadatas=[c.metadata() for c in chunks],
         )
 
+    def copy_document_to(self, doc_id: str, other: "VectorStore") -> int:
+        """Copy a document's stored passages and vectors into another store, so it can be searched there without being
+        read or embedded again. The two stores stay separate. Returns how many passages were copied."""
+        if other.embed_model != self.embed_model:
+            raise ValueError("Vectors from different embedding models can't be mixed.")
+        res = self._col.get(where={"doc_id": doc_id}, include=["embeddings", "documents", "metadatas"])
+        if not res["ids"]:
+            return 0
+        other._chunks = None
+        other._col.upsert(ids=res["ids"], embeddings=res["embeddings"], documents=res["documents"], metadatas=res["metadatas"])
+        return len(res["ids"])
+
     def delete_document(self, doc_id: str) -> int:
         """Remove every chunk of a document; returns how many were removed."""
         ids = self._col.get(where={"doc_id": doc_id}, include=[])["ids"]
@@ -112,14 +125,11 @@ class VectorStore:
         return self._chunks
 
     def list_documents(self) -> list[DocumentInfo]:
-        metas = self._col.get(include=["metadatas"])["metadatas"] or []
         docs: dict[str, list] = {}
-        for m in metas:
-            entry = docs.setdefault(m["doc_id"], [m["doc_name"], 0])
-            entry[1] += 1
-        return sorted(
-            (DocumentInfo(i, n, c) for i, (n, c) in docs.items()), key=lambda d: d.doc_name
-        )
+        for h in self.all_chunks():  # in page order, so the last one seen has the highest page
+            entry = docs.setdefault(h.metadata["doc_id"], [h.metadata["doc_name"], 0, 0])
+            entry[1:] = entry[1] + 1, h.metadata["page"]
+        return sorted((DocumentInfo(i, *entry) for i, entry in docs.items()), key=lambda d: d.doc_name)
 
     def query(
         self, embedding: list[float], k: int, doc_ids: list[str] | None = None

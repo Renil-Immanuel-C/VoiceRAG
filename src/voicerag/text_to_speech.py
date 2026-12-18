@@ -23,16 +23,22 @@ def prepare_for_speech(text: str) -> str:
 
 
 def speech_parts(text: str) -> list[str]:
-    """Split an answer into short pieces to speak one after another."""
+    """Split an answer into pieces to speak one after another.
+
+    Pieces end at a sentence where possible. Short sentences share a piece, because browsers pause for
+    almost a second between pieces.
+    """
     parts: list[str] = []
+    current = ""
     for sentence in _SENTENCE_END.split(prepare_for_speech(text)):
-        current = ""
+        if current and len(current) + 1 + len(sentence) > MAX_PART_CHARS:
+            parts.append(current)
+            current = ""
         for word in sentence.split():
             if current and len(current) + 1 + len(word) > MAX_PART_CHARS:
                 parts.append(current)
                 current = word
             else:
                 current = f"{current} {word}".strip()
-        if any(c.isalnum() for c in current):
-            parts.append(current)
-    return parts
+    parts.append(current)
+    return [p for p in parts if any(c.isalnum() for c in p)]

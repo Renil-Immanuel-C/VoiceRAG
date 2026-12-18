@@ -1,10 +1,12 @@
 """Question -> ranked, source-tagged passages.
 
-Two kinds of question are handled differently:
 - Specific questions use semantic and keyword search together. A passage is used only if one of them gives
   real evidence for it, so an unrelated question still returns nothing.
 - Questions about the document as a whole ("What is this about?") resemble no single passage, so similarity
-  can't answer them. They get an overview instead: the opening, any summary-like section, and samples in between.
+  can't answer them. A short document is read completely. A long one gets an overview: the opening, the ending,
+  any summary-like section, and samples in between.
+- A named part ("the section about repairs") is found by searching for its subject, then read as a whole.
+Which of these a request needs is decided in understanding.py.
 """
 
 from __future__ import annotations
@@ -24,28 +26,35 @@ POOL = 20  # candidates taken from each search before they are combined
 RRF_K = 60  # standard constant for reciprocal rank fusion
 KEYWORD_COVERAGE = 0.6  # share of the question's (rarity-weighted) terms a passage needs to count as evidence
 DUPLICATE_OVERLAP = 0.8  # passages sharing this share of words are treated as the same content
-OVERVIEW_PASSAGES = 8
-TITLE_PAGE_CHARS = 300  # shorter passages at the start are title pages: one is enough
+OVERVIEW_PASSAGES = 12  # about 2,500 tokens; documents no longer than this are read completely
+SECTION_MARGIN = 0.05  # neighbouring pages whose best passage is this close to the best one belong to the same part
+TITLE_PAGE_CHARS = 300  # shorter passages at the start or end are title pages and back covers
 
-_STOPWORDS = frozenset(
+STOPWORDS = frozenset(
     """a an the and or but if of in on at to for from by with without as is are was were be been being am do does did
     can could should would will may might must have has had i me my you your we us our it its this that these those they
     them their he she his her there here what which who whom whose when where why how not no yes so than then too very
     just about into over under between up down out off again also any all each some such only own same other more most
     please tell show give get let make say says said mean means one two""".split()
 )
-# Words that ask for the whole document, and words that only refer to "the document" or to talking about it.
+# Words that ask for the whole document, words for a document, words that ask to go through one, and filler.
 _OVERVIEW_TRIGGERS = frozenset(
     """about summary summarise summarize summarised summarized summarising summarizing overview gist outline topic topics
     theme themes subject takeaway takeaways point points idea ideas purpose aim cover covers covered tldr tl dr contents
     content recap abstract""".split()
 )
-_DOCUMENT_WORDS = frozenset(
+DOCUMENT_NOUNS = frozenset(
     """document documents doc docs pdf pdfs file files paper papers report reports book text article manual handbook guide
-    uploaded upload main key important major general overall whole entire full brief briefly short quick quickly high
-    level describe explain discuss discussed list provide write need want know understand deal talk talks talking read
+    upload letter letters email contract agreement invoice receipt resume cv essay thesis brochure leaflet newsletter memo
+    transcript statement notes notice""".split()
+)
+_READING_WORDS = frozenset("read reading explain describe discuss simplify".split())
+_FILLER_WORDS = DOCUMENT_NOUNS | _READING_WORDS | frozenset(
+    """uploaded main key important major general overall whole entire full brief briefly short quick quickly high
+    level discussed list provide write need want know understand deal talk talks talking find
     sentence sentences paragraph words simple terms introduction conclusion conclusions""".split()
 )
+_CONTRACTION = re.compile(r"['’](s|t|m|re|ve|ll|d)\b")
 _SUMMARY_HEADING = re.compile(
     r"^\W*(\d+(\.\d+)*\.?\s+)?(abstract|(executive )?summary|introduction|overview|conclusions?|key (points|findings|messages))\b",
     re.IGNORECASE,
@@ -59,8 +68,8 @@ class RetrievedChunk:
     doc_name: str
     doc_id: str
     page: int
-    score: float  # cosine similarity = 1 - cosine distance; higher is better (0 for overview passages)
-    match: str = "semantic"  # why it was chosen: "semantic", "keyword" or "overview"
+    score: float  # cosine similarity = 1 - cosine distance; higher is better (0 for passages that were not searched for)
+    match: str = "semantic"  # why it was chosen: "semantic", "keyword", "section" or "overview"
 
 
 def tokenize(text: str) -> list[str]:
@@ -69,13 +78,18 @@ def tokenize(text: str) -> list[str]:
     return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words]
 
 
-_STOP_TOKENS = frozenset(tokenize(" ".join(_STOPWORDS)))
+_STOP_TOKENS = frozenset(tokenize(" ".join(STOPWORDS)))
 
 
-def is_overview_question(question: str) -> bool:
-    """True if the question names nothing except the document itself."""
-    words = set(re.findall(r"[^\W_]+", question.lower()))
-    return bool(words & _OVERVIEW_TRIGGERS) and not words - _STOPWORDS - _OVERVIEW_TRIGGERS - _DOCUMENT_WORDS
+def question_words(question: str) -> set[str]:
+    return set(re.findall(r"[^\W_]+", _CONTRACTION.sub("", question.lower())))
+
+
+def is_overview_question(question: str, names: set[str] | frozenset[str] = frozenset()) -> bool:
+    """True if the question names nothing except the document itself. `names` holds the words of its file name."""
+    words = question_words(question)
+    asks = words & _OVERVIEW_TRIGGERS or (words & _READING_WORDS and words & (DOCUMENT_NOUNS | names))
+    return bool(asks) and not words - STOPWORDS - _OVERVIEW_TRIGGERS - _FILLER_WORDS - names
 
 
 class KeywordIndex:
@@ -135,6 +149,9 @@ class Retriever:
         if model and store.embed_model not in (model, "unspecified"):
             raise ValueError(f"The index uses '{store.embed_model}' but questions would use '{model}'")
 
+    def _chunks(self, doc_ids: list[str] | None) -> list[Hit]:
+        return [h for h in self.store.all_chunks() if not doc_ids or h.metadata["doc_id"] in doc_ids]
+
     def retrieve(
         self,
         question: str,
@@ -143,16 +160,23 @@ class Retriever:
         doc_ids: list[str] | None = None,
     ) -> list[RetrievedChunk]:
         """Passages that support an answer, best first. An empty list means "not in the documents"."""
+        if is_overview_question(question):
+            return self.overview(doc_ids)
+        return self.search(question, top_k, min_score, doc_ids)
+
+    def search(
+        self,
+        question: str,
+        top_k: int | None = None,
+        min_score: float | None = None,
+        doc_ids: list[str] | None = None,
+    ) -> list[RetrievedChunk]:
+        """Semantic and keyword search. Only passages with real evidence are returned."""
         k = top_k or self.top_k
         threshold = self.min_score if min_score is None else min_score
-        chunks = [h for h in self.store.all_chunks() if not doc_ids or h.metadata["doc_id"] in doc_ids]
+        chunks = self._chunks(doc_ids)
         if not chunks:
             return []
-        if is_overview_question(question):
-            found = self._overview(chunks, max(k, OVERVIEW_PASSAGES))
-            logger.info("Overview question: %d passages", len(found))
-            return found
-
         semantic = self.store.query(self.embedder.embed_query(question), min(len(chunks), max(POOL, k)), doc_ids)
         keyword = KeywordIndex(chunks).search(question, max(POOL, k))
 
@@ -174,19 +198,84 @@ class Retriever:
         logger.info("Retrieved %d passages (%d candidates, threshold %.2f)", len(found), len(fused), threshold)
         return found
 
-    @staticmethod
-    def _overview(chunks: list[Hit], limit: int) -> list[RetrievedChunk]:
+    def is_short(self, doc_ids: list[str] | None = None) -> bool:
+        """True if the documents are short enough for the model to read every passage."""
+        return 0 < len(self._chunks(doc_ids)) <= OVERVIEW_PASSAGES
+
+    def overview(self, doc_ids: list[str] | None = None) -> list[RetrievedChunk]:
         """Passages that represent each document as a whole, in reading order."""
-        documents: dict[str, list[Hit]] = {}
-        for h in chunks:
-            documents.setdefault(h.metadata["doc_id"], []).append(h)
-        share = max(2, limit // len(documents))
-        picked: list[RetrievedChunk] = []
-        for hits in documents.values():
-            full = [i for i, h in enumerate(hits) if len(h.text) >= TITLE_PAGE_CHARS]
-            headed = [i for i, h in enumerate(hits) if _SUMMARY_HEADING.match(h.text)]
-            chosen = list(dict.fromkeys([0, *full[:2], *headed[: max(1, share // 2)]]))[:share]
-            spread = share - len(chosen)  # the remaining places are spaced evenly through the document
-            chosen += [round(i * (len(hits) - 1) / (spread + 1)) for i in range(1, spread + 1)]
-            picked += _drop_duplicates([_to_chunk(hits[i], 0.0, "overview") for i in sorted(set(chosen))])
-        return picked[: max(limit, 2 * len(documents))]
+        documents = _by_document(self._chunks(doc_ids))
+        picked: dict[str, list[RetrievedChunk]] = {}
+        places, waiting = max(OVERVIEW_PASSAGES, 2 * len(documents)), len(documents)
+        for doc_id, hits in sorted(documents.items(), key=lambda d: len(d[1])):  # short ones leave room for long ones
+            share = places // waiting
+            chosen = range(len(hits)) if len(hits) <= share else _representative(hits, share)
+            picked[doc_id] = _drop_duplicates([_to_chunk(hits[i], 0.0, "overview") for i in chosen])
+            places, waiting = places - len(chosen), waiting - 1
+        found = [c for doc_id in documents for c in picked[doc_id]]
+        logger.info("Overview: %d passages", len(found))
+        return found
+
+    def edges(self, doc_ids: list[str] | None = None) -> list[RetrievedChunk]:
+        """The opening and ending of each document, where authors, dates and signatures are."""
+        found = []
+        for hits in _by_document(self._chunks(doc_ids)).values():
+            chosen = hits if len(hits) <= 4 else [*hits[:3], hits[-1]]
+            found += [_to_chunk(h, 0.0, "overview") for h in chosen]
+        return found[:OVERVIEW_PASSAGES]
+
+    def pages(self, numbers: tuple[int, ...], doc_ids: list[str] | None = None) -> list[RetrievedChunk]:
+        """Everything on these pages; -1 is the last page that has text."""
+        found = []
+        for hits in _by_document(self._chunks(doc_ids)).values():
+            wanted = {hits[-1].metadata["page"] if n == -1 else n for n in numbers}
+            found += [_to_chunk(h, 0.0, "section") for h in hits if h.metadata["page"] in wanted]
+        return found[:OVERVIEW_PASSAGES]
+
+    def section(self, topic: str, doc_ids: list[str] | None = None) -> list[RetrievedChunk]:
+        """The part of a document that deals with `topic`, in reading order.
+
+        The topic has to pass the same evidence check as any question. The page with the best passage is then read
+        completely, together with the pages next to it that match about as well.
+        """
+        found = self.search(topic, top_k=POOL, doc_ids=doc_ids)
+        if not found:
+            return []
+        anchor = max(found, key=lambda c: c.score)
+        best: dict[int, float] = {}
+        for c in found:
+            if c.doc_id == anchor.doc_id:
+                best[c.page] = max(best.get(c.page, 0.0), c.score)
+        pages = {anchor.page}
+        for step in (1, -1):
+            page = anchor.page + step
+            while best.get(page, 0.0) >= max(self.min_score, anchor.score - SECTION_MARGIN):
+                pages.add(page)
+                page += step
+        known = {c.chunk_id: c for c in found}
+        part = [
+            known.get(h.chunk_id) or _to_chunk(h, 0.0, "section")
+            for h in self._chunks([anchor.doc_id]) if h.metadata["page"] in pages
+        ]
+        nearest = sorted(part, key=lambda c: abs(c.page - anchor.page))[:OVERVIEW_PASSAGES]
+        return _drop_duplicates([c for c in part if c in nearest])
+
+
+def _by_document(chunks: list[Hit]) -> dict[str, list[Hit]]:
+    documents: dict[str, list[Hit]] = {}
+    for h in chunks:
+        documents.setdefault(h.metadata["doc_id"], []).append(h)
+    return documents
+
+
+def _representative(hits: list[Hit], share: int) -> list[int]:
+    """Positions of `share` passages that stand for a longer document."""
+    full = [i for i, h in enumerate(hits) if len(h.text) >= TITLE_PAGE_CHARS]
+    headed = [i for i, h in enumerate(hits) if _SUMMARY_HEADING.match(h.text)]
+    ending = full[-1] if full else len(hits) - 1
+    chosen = set(list(dict.fromkeys([0, ending, *full[:2], *headed[: max(1, share // 3)]]))[:share])
+    while len(chosen) < share:  # the remaining places go to the middle of the widest gaps
+        ordered = [*sorted(chosen), len(hits)]  # counts whatever follows the ending as a gap too
+        start, end = max(zip(ordered, ordered[1:]), key=lambda gap: gap[1] - gap[0])
+        chosen.add((start + end) // 2)
+    return sorted(chosen)

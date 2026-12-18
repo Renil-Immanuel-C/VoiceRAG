@@ -166,11 +166,11 @@
    0.696,
    0.647,
    0.716,
-   0.749,
+   0.75,
    0.563,
    0.729,
    0.543,
-   0.643,
+   0.642,
    0.672,
    0.555,
    0.71,
@@ -198,7 +198,7 @@
    0.328,
    0.468,
    0.332,
-   0.291,
+   0.29,
    0.388,
    0.496,
    0.359,
@@ -495,7 +495,7 @@
     {
      "doc": "sample.pdf",
      "page": 24,
-     "score": 0.779,
+     "score": 0.778,
      "match": "semantic"
     },
     {
@@ -539,7 +539,7 @@
     {
      "doc": "sample.pdf",
      "page": 25,
-     "score": 0.542
+     "score": 0.541
     },
     {
      "doc": "sample.pdf",
@@ -563,7 +563,7 @@
     {
      "doc": "sample.pdf",
      "page": 25,
-     "score": 0.542,
+     "score": 0.541,
      "match": "semantic"
     },
     {
@@ -765,12 +765,12 @@
     {
      "doc": "sample.pdf",
      "page": 3,
-     "score": 0.582
+     "score": 0.581
     },
     {
      "doc": "sample.pdf",
      "page": 12,
-     "score": 0.565
+     "score": 0.564
     }
    ],
    "app": [
@@ -994,14 +994,14 @@
     {
      "doc": "sample.pdf",
      "page": 15,
-     "score": 0.572
+     "score": 0.573
     }
    ],
    "app": [
     {
      "doc": "sample.pdf",
      "page": 15,
-     "score": 0.572,
+     "score": 0.573,
      "match": "semantic"
     },
     {
@@ -1274,7 +1274,7 @@
     {
      "doc": "sample.pdf",
      "page": 16,
-     "score": 0.657
+     "score": 0.656
     }
    ],
    "app": [
@@ -1610,7 +1610,7 @@
     {
      "doc": "sample.pdf",
      "page": 16,
-     "score": 0.573
+     "score": 0.572
     },
     {
      "doc": "sample.pdf",
@@ -1633,7 +1633,7 @@
     {
      "doc": "sample.pdf",
      "page": 16,
-     "score": 0.573,
+     "score": 0.572,
      "match": "semantic"
     },
     {
@@ -1686,12 +1686,12 @@
    "answerable": true,
    "question": "How long does a full charge of the AcmeBot take?",
    "overview": false,
-   "top_score": 0.749,
+   "top_score": 0.75,
    "semantic_gated": [
     {
      "doc": "manual.pdf",
      "page": 2,
-     "score": 0.749
+     "score": 0.75
     },
     {
      "doc": "manual.pdf",
@@ -1800,12 +1800,12 @@
    "answerable": true,
    "question": "How long is the battery covered by the warranty?",
    "overview": false,
-   "top_score": 0.643,
+   "top_score": 0.642,
    "semantic_gated": [
     {
      "doc": "manual.pdf",
      "page": 4,
-     "score": 0.643
+     "score": 0.642
     },
     {
      "doc": "manual.pdf",
@@ -1817,7 +1817,7 @@
     {
      "doc": "manual.pdf",
      "page": 4,
-     "score": 0.643,
+     "score": 0.642,
      "match": "semantic"
     },
     {
@@ -1931,13 +1931,25 @@
     },
     {
      "doc": "sample.pdf",
-     "page": 9,
+     "page": 7,
      "score": 0.0,
      "match": "overview"
     },
     {
      "doc": "sample.pdf",
-     "page": 15,
+     "page": 10,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 18,
      "score": 0.0,
      "match": "overview"
     },
@@ -1949,13 +1961,25 @@
     },
     {
      "doc": "sample.pdf",
-     "page": 27,
+     "page": 25,
      "score": 0.0,
      "match": "overview"
     },
     {
      "doc": "sample.pdf",
-     "page": 32,
+     "page": 29,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 37,
      "score": 0.0,
      "match": "overview"
     }
@@ -2025,13 +2049,25 @@
     },
     {
      "doc": "sample.pdf",
-     "page": 9,
+     "page": 7,
      "score": 0.0,
      "match": "overview"
     },
     {
      "doc": "sample.pdf",
-     "page": 15,
+     "page": 10,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 18,
      "score": 0.0,
      "match": "overview"
     },
@@ -2043,13 +2079,25 @@
     },
     {
      "doc": "sample.pdf",
-     "page": 27,
+     "page": 25,
      "score": 0.0,
      "match": "overview"
     },
     {
      "doc": "sample.pdf",
-     "page": 32,
+     "page": 29,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 37,
      "score": 0.0,
      "match": "overview"
     }
@@ -2119,13 +2167,25 @@
     },
     {
      "doc": "sample.pdf",
-     "page": 9,
+     "page": 7,
      "score": 0.0,
      "match": "overview"
     },
     {
      "doc": "sample.pdf",
-     "page": 15,
+     "page": 10,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 12,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 18,
      "score": 0.0,
      "match": "overview"
     },
@@ -2137,13 +2197,25 @@
     },
     {
      "doc": "sample.pdf",
-     "page": 27,
+     "page": 25,
      "score": 0.0,
      "match": "overview"
     },
     {
      "doc": "sample.pdf",
-     "page": 32,
+     "page": 29,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 33,
+     "score": 0.0,
+     "match": "overview"
+    },
+    {
+     "doc": "sample.pdf",
+     "page": 37,
      "score": 0.0,
      "match": "overview"
     }
@@ -2261,7 +2333,7 @@
     {
      "doc": "sample.pdf",
      "page": 25,
-     "score": 0.551
+     "score": 0.552
     },
     {
      "doc": "sample.pdf",
@@ -2285,7 +2357,7 @@
     {
      "doc": "sample.pdf",
      "page": 25,
-     "score": 0.551,
+     "score": 0.552,
      "match": "semantic"
     },
     {
@@ -2617,7 +2689,7 @@
    "answerable": false,
    "question": "Who wrote Pride and Prejudice?",
    "overview": false,
-   "top_score": 0.291,
+   "top_score": 0.29,
    "semantic_gated": [],
    "app": []
   },

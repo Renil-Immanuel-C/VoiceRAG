@@ -1,18 +1,20 @@
-# VoiceRAG theme: violet/indigo AI workspace, light + dark (the user can switch in Settings).
+# VoiceRAG theme: deep navy charcoal with lavender, violet and a little peach, and a light counterpart (the user can switch).
 # Fonts are self-hosted in static/fonts (see SOURCE.txt there): no font CDN.
-#   Space Grotesk = headings, Inter = interface text, JetBrains Mono = code and technical metadata.
+#   Manrope = headings and prominent text, Inter = messages and controls, JetBrains Mono = page numbers and scores,
+#   DM Serif Display = a few editorial accent words (ui/theme.css, --vr-serif), never running text.
+# Characters a font lacks (other alphabets) fall back to the system's own fonts.
 
 [theme]
-font = "Inter"
-headingFont = "Space Grotesk"
-codeFont = "JetBrains Mono"
+font = "Inter, system-ui, sans-serif"
+headingFont = "Manrope, system-ui, sans-serif"
+codeFont = "JetBrains Mono, monospace"
 codeFontSize = "0.85rem"
-baseRadius = "10px"
+baseRadius = "12px"
 buttonRadius = "10px"
 showWidgetBorder = true
 showSidebarBorder = true
 linkUnderline = false
-headingFontWeights = [700, 600, 600, 600, 600, 600]
+headingFontWeights = [700, 700, 600, 600, 600, 600]
 
 [[theme.fontFaces]]
 family = "Inter"
@@ -27,17 +29,18 @@ family = "Inter"
 url = "app/static/fonts/inter-latin-600.woff2"
 weight = 600
 [[theme.fontFaces]]
-family = "Space Grotesk"
-url = "app/static/fonts/space-grotesk-latin-500.woff2"
-weight = 500
+family = "Manrope"
+url = "app/static/fonts/manrope-latin-variable.woff2"
+weight = "200 800"
 [[theme.fontFaces]]
-family = "Space Grotesk"
-url = "app/static/fonts/space-grotesk-latin-600.woff2"
-weight = 600
+family = "DM Serif Display"
+url = "app/static/fonts/dm-serif-display-latin-400.woff2"
+weight = 400
 [[theme.fontFaces]]
-family = "Space Grotesk"
-url = "app/static/fonts/space-grotesk-latin-700.woff2"
-weight = 700
+family = "DM Serif Display"
+url = "app/static/fonts/dm-serif-display-latin-400-italic.woff2"
+weight = 400
+style = "italic"
 [[theme.fontFaces]]
 family = "JetBrains Mono"
 url = "app/static/fonts/jetbrains-mono-latin-400.woff2"
@@ -48,40 +51,40 @@ url = "app/static/fonts/jetbrains-mono-latin-500.woff2"
 weight = 500
 
 [theme.light]
-primaryColor = "#6D45E0"
-backgroundColor = "#FAF9FF"
-secondaryBackgroundColor = "#F1EEFB"
-textColor = "#1E1B2E"
-borderColor = "#E2DEF0"
-linkColor = "#5B3FD0"
-codeBackgroundColor = "#EFEBFA"
-grayColor = "#6B6580"
+primaryColor = "#6546C7"
+backgroundColor = "#FAF9FE"
+secondaryBackgroundColor = "#EFEBFB"
+textColor = "#1B1830"
+borderColor = "#E0DAF3"
+linkColor = "#5B3CC4"
+codeBackgroundColor = "#ECE7FA"
+grayColor = "#59556F"
 
 [theme.dark]
-primaryColor = "#A78BFA"
-backgroundColor = "#0B0A12"
-secondaryBackgroundColor = "#191627"
-textColor = "#F5F3FF"
-borderColor = "#2D2842"
-linkColor = "#A5B4FC"
-codeBackgroundColor = "#211C32"
-grayColor = "#A6A0B8"
+primaryColor = "#BCADFF"
+backgroundColor = "#0B0B15"
+secondaryBackgroundColor = "#1A182B"
+textColor = "#F3F1FC"
+borderColor = "#2B2842"
+linkColor = "#C6BAFF"
+codeBackgroundColor = "#221F38"
+grayColor = "#ADA9C4"
 
 [theme.light.sidebar]
-backgroundColor = "#F3F0FC"
-secondaryBackgroundColor = "#E9E4F8"
-textColor = "#1E1B2E"
-borderColor = "#E2DEF0"
-primaryColor = "#6D45E0"
-linkColor = "#5B3FD0"
+backgroundColor = "#F5F2FD"
+secondaryBackgroundColor = "#EAE4FA"
+textColor = "#1B1830"
+borderColor = "#E0DAF3"
+primaryColor = "#6546C7"
+linkColor = "#5B3CC4"
 
 [theme.dark.sidebar]
-backgroundColor = "#12101D"
-secondaryBackgroundColor = "#211C32"
-textColor = "#F5F3FF"
-borderColor = "#2D2842"
-primaryColor = "#A78BFA"
-linkColor = "#A5B4FC"
+backgroundColor = "#100F1C"
+secondaryBackgroundColor = "#1E1B31"
+textColor = "#F3F1FC"
+borderColor = "#2B2842"
+primaryColor = "#BCADFF"
+linkColor = "#C6BAFF"
 
 [server]
 maxUploadSize = 25  # MB; keep in step with VOICERAG_MAX_PDF_MB
@@ -91,5 +94,5 @@ enableStaticServing = true
 gatherUsageStats = false
 
 [client]
-toolbarMode = "minimal"  # hides the "Deploy" button
+toolbarMode = "viewer"  # no "Deploy" button, and a menu with the themes, which ui/top_bar.js uses
 showErrorDetails = "none"  # never show internal errors or paths to visitors
