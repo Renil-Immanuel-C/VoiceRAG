@@ -229,7 +229,11 @@ def available_models() -> list[str]:
     return names if default in names else [default] + names
 
 
-settings, workspace = get_settings(), get_workspace()
+settings = get_settings()
+if settings.missing_keys():  # keys saved after this server process first read them (hosted secrets): read them again, never remember "missing"
+    get_settings.clear()
+    settings = get_settings()
+workspace = get_workspace()
 allowance = workspace.allowance
 chat = workspace.chat  # the chat on screen; everything below works on this one only
 store = chat.store
@@ -643,65 +647,57 @@ def page_section(key: str, title: str, body: str) -> None:
         st.markdown(body)
 
 
+def faq(question: str, answer: str, *, open_: bool = False) -> str:
+    """One question with its answer behind it. The answer opens with a small animation (theme.css); `answer` is trusted HTML."""
+    return f'<details class="vr-faq"{" open" if open_ else ""}><summary>{question}</summary><div class="vr-faq-a"><p>{answer}</p></div></details>'
+
+
+def faq_group(title: str, items: list[str]) -> str:
+    return f'<section class="vr-faq-group" aria-label="{title}"><h2 class="vr-section">{title}</h2>{"".join(items)}</section>'
+
+
 def render_privacy() -> None:
     back_link()
     st.html(
         '<header class="vr-page-head"><p>Privacy &amp; data</p><h1>What happens to <em>your data</em></h1>'
-        "<span>Your documents, questions and recordings: who receives them, how long they are kept, and how to delete them.</span></header>"
+        "<span>Short answers about your documents, questions and recordings.</span></header>"
+        '<ul class="vr-facts"><li>Kept in memory only</li><li>No account, no tracking</li><li>Keys stay on the server</li></ul>'
     )
-    language = "detected automatically" if settings.stt_language == "auto" else f"set to {settings.stt_language}"
-    left, right = st.columns(2, gap="medium")
-    with left:
-        page_section("pdfs", "Your PDFs", (
-            "- A PDF you add is read in memory, in a separate process, and split into passages. The file itself isn't kept once it has been added.\n"
-            f"- **{EMBED_PROVIDER}** receives the text of each passage, and later each question, to turn them into numbers that make "
-            "searching possible (embeddings).\n"
-            "- The passages and their embeddings stay in this server's memory for your session. They are never written to disk.\n"
-            "- If adding a PDF fails because a service was busy, the file stays in memory so that you can try again, until you dismiss it."
-        ))
-        page_section("voice", "Your voice", (
-            f"- When you speak a question, in the chat box or in PureVoice, the recording goes to **{LLM_PROVIDER}** to be "
-            f"transcribed (language {language}). VoiceRAG doesn't keep it.\n"
-            "- PureVoice listens only while it is on, and shows when it does. Your browser shows its own sign while the microphone is "
-            "in use. Nothing is recorded while an answer is being prepared or read aloud.\n"
-            "- Answers are read aloud by your browser's speech synthesis, with a voice installed on your device. Browsers can also "
-            "offer online voices, which would send the text to the browser maker, such as Google or Microsoft. VoiceRAG leaves "
-            "those out, so reading aloud sends nothing anywhere."
-        ))
-        page_section("browser", "What your browser keeps", (
-            "- Today's question count, so that reloading the page doesn't reset it, and your voice, speed and theme.\n"
-            "- No account, no analytics and no tracking. VoiceRAG has no database."
-        ))
-    with right:
-        page_section("chats", "Your conversations", (
-            f"- Each conversation, with its own documents, is kept in memory only. You can have up to {settings.max_chats}.\n"
-            f"- To write an answer, **{LLM_PROVIDER}** receives your question, the recent conversation, the names of your documents "
-            "and the passages found for the question. To understand follow-up questions, a smaller model there receives the "
-            "question, the recent conversation and the first words of each document.\n"
-            "- Conversation titles are made from your first document or question by VoiceRAG itself, without an AI service."
-        ))
-        page_section("deleted", "When it's deleted", (
-            "Your documents and conversations are deleted when you:\n"
-            "- remove a document or delete a conversation,\n"
-            "- clear a conversation (its documents stay), or clear the session below,\n"
-            "- close the page, which ends the session shortly afterwards.\n\n"
-            "Everything is also deleted whenever the server restarts."
-        ))
-        page_section("limits", "Usage limits", (
-            f"- You can ask {plural(settings.questions_per_day, 'question')} a day, across all your conversations. "
-            "The count starts again at midnight UTC.\n"
-            "- VoiceRAG runs on free service plans, so it also limits how many requests all its visitors together can make in a "
-            "day. When that is reached, it stops sending requests until midnight UTC. It never switches to a paid service.\n"
-            "- Both limits are kept in the server's memory, so a restart resets them. They keep use fair; they aren't a security control."
-        ))
-    policies = " · ".join(f"[{name}]({PRIVACY_PAGES[name]})" for name in (EMBED_PROVIDER, LLM_PROVIDER) if name in PRIVACY_PAGES)
-    page_section("services", "Who receives what", (
-        "| Service | Receives | To |\n|---|---|---|\n"
-        f"| **{EMBED_PROVIDER}** | The text of your PDFs' passages, your questions | Make them searchable |\n"
-        f"| **{LLM_PROVIDER}** | Your questions, the recent conversation, document names and first words, passages, recordings "
-        "| Write answers, understand requests, transcribe speech |\n\n"
-        + (f"How they handle data: {policies}" if policies else "")
-    ))
+    policies = " and ".join(
+        f'<a href="{PRIVACY_PAGES[name]}" target="_blank" rel="noopener noreferrer">{name}\u2019s policy</a>'
+        for name in (EMBED_PROVIDER, LLM_PROVIDER) if name in PRIVACY_PAGES
+    )
+    st.html(faq_group("Your data", [
+        faq("Is my data saved?", "No. Documents and conversations live in the server's memory for your session only. "
+            "Nothing is written to disk, and there is no database or account.", open_=True),
+        faq("Is my PDF kept?", "The file isn't kept. Its text is split into passages that stay in memory until you remove the document, "
+            "close the page or the server restarts."),
+        faq("Who else receives my data?", f"Only the two AI services that do the work. <b>{EMBED_PROVIDER}</b> receives passage text and "
+            f"questions to make them searchable. <b>{LLM_PROVIDER}</b> receives your question, the recent conversation, document names "
+            "and the passages found, and recordings if you speak." + (f" Their data handling: {policies}." if policies else "")),
+        faq("Is my voice recorded?", f"Only while you use the microphone, and only to transcribe it with <b>{LLM_PROVIDER}</b>. VoiceRAG "
+            "doesn't keep it. PureVoice listens only while it is on, and your browser shows when the microphone is active."),
+        faq("Is reading aloud sent anywhere?", "No. Your browser speaks with a voice installed on your device. Online voices that "
+            "browsers sometimes offer are left out."),
+        faq("Is anything tracked?", "No analytics, no tracking and no account. Your browser keeps only today's question count and "
+            "your voice, speed and theme."),
+        faq("How do I delete my data?", "Remove a document, clear a conversation, or clear the session below. Closing the page ends the session too."),
+    ]))
+    st.html(faq_group("How it's built", [
+        '<ol class="vr-flow" aria-label="How a question is answered"><li>PDF</li><li>Passages</li><li>Embeddings</li><li>Hybrid search</li>'
+        "<li>Grounded answer</li><li>Citations</li><li>Voice</li></ol>",
+        faq("How are answers produced?", "Search finds the best-matching passages, the answer is written only from them, and each statement "
+            "cites its page. If the documents don't contain the answer, VoiceRAG says so instead of guessing."),
+        faq("What about a harmful PDF?", "Uploads are checked for type, size, pages and passwords, and read in a separate, time-limited "
+            "process. PDF text is treated as untrusted: HTML is never rendered, answers can't load images, and each conversation can "
+            "only search its own documents."),
+        faq("Are the API keys safe?", "Yes. They are kept on the server and never sent to your browser."),
+        faq("Are there usage limits?", f"Yes: {plural(settings.questions_per_day, 'question')} a day for each visitor, and a daily cap for the "
+            "whole app that protects the free services VoiceRAG runs on. It never switches to a paid service. Limits are kept in memory, "
+            "so a restart resets them."),
+        faq("How is it tested?", "Automated tests cover search, citations, limits, privacy and the interface. Search was measured on 66 "
+            "questions, and request handling on 58 differently worded requests."),
+    ]))
     with st.container(key="page-controls", gap="small"):
         st.html('<h2 class="vr-section">Delete your data now</h2>')
         st.caption("This can't be undone. Today's question count stays.")

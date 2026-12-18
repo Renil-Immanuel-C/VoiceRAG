@@ -87,7 +87,7 @@ What would be needed before treating it as a **production service**. None of thi
 
 | What you see | Likely cause |
 |---|---|
-| "Setup isn't finished" | A secret is missing, misspelled or under a `[section]`. The message names it. Fix it and reboot the app |
+| "Setup isn't finished" | The message names the variables the app could not find. If it names all three, none reached the app: the secrets were not saved, sit under a `[section]`, or are spelled differently. Fix them under **Settings > Secrets**, then reboot the app |
 | "rejected the app's API key" | The key was deleted or lacks permission. The Cloudflare token needs Workers AI **Read** and **Edit** |
 | "address was not found" | `CLOUDFLARE_ACCOUNT_ID` is wrong. It is the 32-character ID, not your email address or account name |
 | "isn't available right now. It should be back within a day" | A provider's daily quota is used up; the log names it. Choose another answer model in Settings, or wait |

@@ -9,6 +9,17 @@ traffic. See [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md).
 
 ---
 
+## PN-006 · Hosted deployment fixes and a shorter Privacy page
+**Ships in** 0.9.1 · **Date** 2026-12-19
+
+- **Reason:** the first hosted deployment showed the top-bar buttons under the host's toolbar and a setup warning that could outlive the secrets being saved; the Privacy page was too long for a quick read.
+- **Affected:** `app.py` (settings read, Privacy page), `ui/top_bar.js`, `ui/theme.css`, `tests/test_app.py`, README and changelog.
+- **User-visible:** Privacy & data as animated questions and answers with a processing overview; the top bar clear of the host's toolbar when the app is embedded.
+- **Backend / infrastructure:** `Settings` are read again while a key is missing, instead of being cached for the whole process. Nothing else in the backend changed.
+- **Security:** none of the claims about data handling changed; the answers are a shorter statement of them. Policy links open in a new tab with `noopener noreferrer`. No secret is read, shown or logged by the new code.
+- **Tests:** pytest including a new test that fails without the settings fix; browser checks of the animation, keyboard use, focus ring, reduced motion, 360 and 390 px, and the embedded top bar (against a stand-in toolbar, not the host's real one).
+- **Known limitations:** the host's real toolbar is drawn outside the app's frame and could not be inspected; the space reserved for it was measured from a screenshot of it. Collapsing animations rely on a newer browser feature and fall back to a fade elsewhere.
+
 ## PN-005 · Release hardening and patch history
 **Ships in** 0.9.0 · **Date** 2026-12-18
 

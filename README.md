@@ -258,7 +258,7 @@ This is a small test made by the people and tools that built the app, not an ind
 - The similarity threshold (0.50) was measured on two documents, and the margin above unrelated questions was small. It may need adjusting for other documents.
 - The free tiers have daily limits, shared by everyone who uses the same keys. Five visitors who each use all 20 questions reach it. Answers then stop until it resets.
 - There are no user accounts. Anyone who can open a public deployment can use its quota.
-- The daily question allowance is a courtesy limit, not security: clearing the browser's site data resets it.
+- The daily question allowance is a courtesy limit, not security: clearing the browser's site data resets it. It is kept per website address, so `localhost` and a deployed address count separately.
 - The app-wide daily limit is kept in memory: a restart starts it again, it is not shared between server instances, and it is not tamper-proof. The providers' own quotas remain the real ceiling.
 - PureVoice is turn-based. It decides that you have finished from about a second of silence, so a long pause mid-sentence sends the question early (and noise can keep it listening). It can't be interrupted by speaking; use the Interrupt button. It was tested in Chrome with a synthetic voice played through a simulated microphone, plus a check with the real transcription service, not with real speakers in noisy rooms or on phones.
 - Spoken answers need a voice installed on the visitor's device. They were tested in Chrome and Edge on Windows, not on a real phone, Safari or Firefox.
@@ -273,7 +273,7 @@ This is a small test made by the people and tools that built the app, not an ind
 
 ## Versions and changes
 
-The current version is in [`VERSION`](VERSION) (0.9.0: a feature-complete portfolio demo, not yet a 1.0.0). [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each version, [`PATCH_NOTES.md`](PATCH_NOTES.md) says why and how each patch was checked, and [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md) describes how a change is released. These files describe the software only and never contain keys, documents, questions or personal data.
+The current version is in [`VERSION`](VERSION), the only place the number is written. It is a `0.x` version: a feature-complete portfolio demo, not yet a 1.0.0. [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each version, [`PATCH_NOTES.md`](PATCH_NOTES.md) says why and how each patch was checked, and [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md) describes how a change is released. These files describe the software only and never contain keys, documents, questions or personal data.
 
 ## Licence and credits
 

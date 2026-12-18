@@ -207,6 +207,16 @@ def test_missing_setup_is_explained_by_variable_name(app):
     assert app.file_uploader[0].proto.disabled and app.chat_input[0].disabled
 
 
+def test_keys_added_after_the_app_started_are_picked_up(app, monkeypatch):
+    """Hosted secrets can be saved after the server has run once: the app must not remember "missing"."""
+    app.run()
+    assert "GROQ_API_KEY" in app.warning[0].value
+    for name in ("GROQ_API_KEY", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"):
+        monkeypatch.setenv(name, "test")
+    app.run()
+    assert not app.exception and not app.warning and not app.file_uploader[0].proto.disabled
+
+
 def test_sidebar_controls_present(app, chat):
     app.run()
     assert [s.label for s in app.slider] == ["Passages to read", "Minimum match"]
@@ -222,13 +232,30 @@ def test_minimum_match_defaults_to_the_setting(app, chat, monkeypatch):
     assert next(s for s in app.slider if s.label == "Minimum match").value == pytest.approx(0.61)
 
 
-def test_privacy_note_names_who_receives_what(app, chat):
+def html_of(app):
+    return " ".join(str(h.value) for h in app.get("html"))
+
+
+QUESTIONS = (
+    "Is my data saved?", "Is my PDF kept?", "Who else receives my data?", "Is my voice recorded?", "Is reading aloud sent anywhere?",
+    "Is anything tracked?", "How do I delete my data?", "How are answers produced?", "What about a harmful PDF?", "Are the API keys safe?",
+    "Are there usage limits?", "How is it tested?",
+)
+
+
+def test_privacy_page_answers_short_questions_and_names_who_receives_what(app, chat):
     go(app.run(), "privacy")
-    page = shown(app)
-    assert "**Cloudflare** receives the text of each passage" in page
-    assert "**Groq** receives your question, the recent conversation" in page
-    assert "the recording goes to **Groq** to be transcribed" in page and "voice installed on your device" in page
-    assert "| **Cloudflare** |" in page and "| **Groq** |" in page and "never written to disk" in page
+    page = html_of(app)
+    for question in QUESTIONS:
+        assert f"<summary>{question}</summary>" in page, question
+    assert page.count("<details") == page.count("<summary>") == len(QUESTIONS)
+    assert page.count(" open>") == 1 and '<details class="vr-faq" open><summary>Is my data saved?' in page  # only the first starts open
+    assert "<b>Cloudflare</b> receives passage text" in page and "<b>Groq</b> receives your question, the recent conversation" in page
+    assert "only to transcribe it with <b>Groq</b>" in page and "voice installed on your device" in page
+    assert "Nothing is written to disk" in page and "never sent to your browser" in page and "It never switches to a paid service" in page
+    links = re.findall(r'<a href="([^"]+)"([^>]*)>', page)
+    assert links and all(url.startswith("https://") and 'target="_blank"' in rest and "noopener noreferrer" in rest for url, rest in links)
+    assert "developers.cloudflare.com" in page and "console.groq.com" in page
     assert "Back to workspace" in [link.label for link in app.get("page_link")]
     assert button(app, "Clear session").disabled and button(app, "Clear this conversation").disabled
 

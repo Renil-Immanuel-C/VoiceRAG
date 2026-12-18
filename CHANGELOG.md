@@ -14,6 +14,20 @@ This file describes the software, not its use. It never contains keys, tokens, d
 ### Security
 ### Documentation
 
+## [0.9.1] — 2026-12-19
+
+A patch release after the first hosted deployment: fixes for running inside Streamlit Community Cloud and a shorter Privacy page.
+
+### Changed
+- **Privacy & data** is now short questions with answers that open with a small animation ("Is my data saved?", "Who else receives my data?", "Are the API keys safe?" and so on), a row of three facts, and a "How it's built" section with the processing steps from PDF to voice. The facts are the same as before, in fewer words; the long cards and the table were removed.
+
+### Fixed
+- When the app is shown inside another page, as on Streamlit Community Cloud, its top bar now leaves room for that page's own toolbar (Share, GitHub) instead of sitting under it.
+- The app read its settings once per server process and kept "keys missing" even after hosted secrets were saved. It now reads them again while any key is missing, so saved secrets are noticed without a restart. Nothing changes once the keys are present.
+
+### Documentation
+- The daily question count is kept per website address, so `localhost` and a deployed address count separately; stated in the README.
+
 ## [0.9.0] — 2026-12-18
 
 The first versioned release. It is feature-complete for a portfolio demo and deliberately **not** 1.0.0: the public deployment checklist in
