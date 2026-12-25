@@ -256,6 +256,10 @@ def test_privacy_page_answers_short_questions_and_names_who_receives_what(app, c
     links = re.findall(r'<a href="([^"]+)"([^>]*)>', page)
     assert links and all(url.startswith("https://") and 'target="_blank"' in rest and "noopener noreferrer" in rest for url, rest in links)
     assert "developers.cloudflare.com" in page and "console.groq.com" in page
+    # the tracking answer separates what VoiceRAG does from what its host may do, and promises no more than that
+    assert "VoiceRAG adds no analytics, advertising trackers or accounts of its own" in page
+    assert "Streamlit Community Cloud" in page and "may collect its own usage and diagnostic data" in page
+    assert "No account or trackers of its own" in page
     assert "Back to workspace" in [link.label for link in app.get("page_link")]
     assert button(app, "Clear session").disabled and button(app, "Clear this conversation").disabled
 
@@ -741,3 +745,9 @@ def test_the_app_wide_limit_stops_every_visitor_without_numbers(app, chat, manua
     assert APP_LIMIT_MESSAGE in shown(app) and app.chat_input[0].disabled
     assert all(b.disabled for b in app.button if b.key and b.key.startswith("prompt-"))
     assert not any(ch.isdigit() for ch in APP_LIMIT_MESSAGE)  # never how much of the provider's quota is used
+
+
+def test_about_page_does_not_promise_zero_tracking(app, chat):
+    go(app, "about")
+    text = shown(app)
+    assert "VoiceRAG adds no analytics of its own" in text and "hosting platform may collect its own usage data" in text

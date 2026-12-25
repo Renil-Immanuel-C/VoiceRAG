@@ -661,7 +661,7 @@ def render_privacy() -> None:
     st.html(
         '<header class="vr-page-head"><p>Privacy &amp; data</p><h1>What happens to <em>your data</em></h1>'
         "<span>Short answers about your documents, questions and recordings.</span></header>"
-        '<ul class="vr-facts"><li>Kept in memory only</li><li>No account, no tracking</li><li>Keys stay on the server</li></ul>'
+        '<ul class="vr-facts"><li>Kept in memory only</li><li>No account or trackers of its own</li><li>Keys stay on the server</li></ul>'
     )
     policies = " and ".join(
         f'<a href="{PRIVACY_PAGES[name]}" target="_blank" rel="noopener noreferrer">{name}\u2019s policy</a>'
@@ -679,8 +679,9 @@ def render_privacy() -> None:
             "doesn't keep it. PureVoice listens only while it is on, and your browser shows when the microphone is active."),
         faq("Is reading aloud sent anywhere?", "No. Your browser speaks with a voice installed on your device. Online voices that "
             "browsers sometimes offer are left out."),
-        faq("Is anything tracked?", "No analytics, no tracking and no account. Your browser keeps only today's question count and "
-            "your voice, speed and theme."),
+        faq("Is anything tracked?", "VoiceRAG adds no analytics, advertising trackers or accounts of its own, and keeps no conversation database. "
+            "Your browser stores only today's question count and your voice, speed and theme. The website that hosts the app "
+            "(Streamlit Community Cloud) is outside VoiceRAG's control and may collect its own usage and diagnostic data."),
         faq("How do I delete my data?", "Remove a document, clear a conversation, or clear the session below. Closing the page ends the session too."),
     ]))
     st.html(faq_group("How it's built", [
@@ -728,8 +729,8 @@ def render_about() -> None:
     with st.container(key="page-approach", gap="xsmall"):
         st.html('<h2 class="vr-section">Privacy approach</h2>')
         st.markdown(
-            "Documents and conversations are kept in memory only, for as long as your session lasts, and there is no database, "
-            f"account or tracking. {EMBED_PROVIDER} receives document text to make it searchable; {LLM_PROVIDER} receives questions, "
+            "Documents and conversations are kept in memory only, for as long as your session lasts, and there is no database or "
+            f"account, and VoiceRAG adds no analytics of its own. The hosting platform may collect its own usage data. {EMBED_PROVIDER} receives document text to make it searchable; {LLM_PROVIDER} receives questions, "
             "passages and recordings to answer and transcribe. Answers are read aloud by a voice on your own device."
         )
         with st.container(key="link-privacy-more"):

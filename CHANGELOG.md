@@ -14,6 +14,22 @@ This file describes the software, not its use. It never contains keys, tokens, d
 ### Security
 ### Documentation
 
+## [0.9.2] — 2026-12-19
+
+A patch release that makes the privacy wording precise about what VoiceRAG does and what its host may do.
+
+### Changed
+- The Privacy & data page, the About page, the README and the security document no longer promise that a hosted deployment is free of analytics or tracking. They now say what is true: VoiceRAG adds no analytics, advertising trackers or accounts of its own and keeps no conversation database, while the hosting platform (Streamlit Community Cloud) may collect its own operational and usage data.
+- The row of facts on the Privacy page reads "No account or trackers of its own".
+
+### Security
+- `docs/SECURITY.md` has a new section on the hosting platform. An inspection of the live deployment saw requests from the platform's own page (Google Analytics, Google Tag Manager, DoubleClick, Heap, Segment) and a Streamlit usage report sent from inside the app's frame, although `gatherUsageStats` is `false`. None of it comes from this repository. What the platform collects is not verified.
+- A test now fails if the repository names an analytics or tracking service, and if an unqualified claim about analytics, tracking or telemetry returns to the app, the README or the documents.
+
+### Documentation
+- `PATCH_NOTES.md` (PN-004) gave the 0.9.0 test count as 389; the release has 398 (counted again from the tagged commit).
+- `docs/DEPLOYMENT.md` explains three 404 messages in the browser console. All three come from the platform's page around the app (a Heap script and two `/api/v2/user/details` calls for a signed-out visitor), not from VoiceRAG.
+
 ## [0.9.1] — 2026-12-19
 
 A patch release after the first hosted deployment: fixes for running inside Streamlit Community Cloud and a shorter Privacy page.

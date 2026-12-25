@@ -181,7 +181,7 @@ Command-line helpers in [`scripts/`](scripts): `check_services.py` (test the key
 
 ## Privacy
 
-This app uses hosted services. The text of your PDFs goes to Cloudflare to be indexed. Your questions, recent conversation, file names, passages from your PDFs and recordings go to Groq. The app itself keeps chats and documents in memory only, for the current session. The visitor's browser stores today's question count and the chosen voice and speed. Don't upload confidential or personal documents. Details, provider policies and known risks: [`docs/SECURITY.md`](docs/SECURITY.md).
+This app uses hosted services. The text of your PDFs goes to Cloudflare to be indexed. Your questions, recent conversation, file names, passages from your PDFs and recordings go to Groq. The app itself keeps chats and documents in memory only, for the current session. The visitor's browser stores today's question count and the chosen voice and speed. VoiceRAG adds no analytics, advertising trackers or accounts of its own, but the platform that hosts it (Streamlit Community Cloud for the public demo) may collect its own operational and usage data, which the app cannot switch off. Don't upload confidential or personal documents. Details, provider policies and known risks: [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ## Project structure
 

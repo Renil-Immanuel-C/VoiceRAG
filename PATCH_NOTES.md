@@ -9,6 +9,18 @@ traffic. See [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md).
 
 ---
 
+## PN-007 · Precise privacy wording
+**Ships in** 0.9.2 · **Date** 2026-12-19
+
+- **Reason:** a signed-out inspection of the live deployment found requests that VoiceRAG does not make: analytics and advertising requests from the Streamlit Community Cloud page around the app, and a Streamlit usage report from inside the app's frame even with `gatherUsageStats = false`. The earlier absolute wording about analytics and tracking was therefore too broad for a hosted deployment.
+- **Affected:** `app.py` (Privacy and About text), `README.md`, `docs/SECURITY.md`, `docs/DEPLOYMENT.md`, `tests/test_app.py`, `tests/test_version.py`.
+- **User-visible:** the Privacy page says that VoiceRAG adds no analytics, trackers or accounts of its own, and that the host may collect its own usage data. The first fact reads "No account or trackers of its own". No layout change.
+- **Backend / infrastructure:** none. The pipeline and the Groq and Cloudflare integrations are unchanged.
+- **Security:** no behaviour changed. The security document now separates what the app does from what the host may do, and lists what was observed (services and field names only, no values kept). What the host collects on its servers is not verified.
+- **Failed resources:** the three console 404s (a Heap script and two `/api/v2/user/details` calls) are made by the platform's own page, outside the app's frame. No asset of this project is missing, so nothing was changed for them.
+- **Tests:** a test that fails if the repository names an analytics or tracking service; a test that absolute privacy claims do not return to the app, README or documents and that the host caveat is present; the Privacy page test now checks the new text.
+- **Known limitations:** the inspection was one signed-out Chrome session. The list of services may change without notice, and it says nothing about what the host stores.
+
 ## PN-006 · Hosted deployment fixes and a shorter Privacy page
 **Ships in** 0.9.1 · **Date** 2026-12-19
 
@@ -39,7 +51,7 @@ traffic. See [`docs/RELEASE_PROCESS.md`](docs/RELEASE_PROCESS.md).
 - **User-visible:** Privacy & data and About pages; Document Chat / PureVoice switch; Add existing document; sources grouped by document and page; "View all sources"; a message when the app's daily limit is reached.
 - **Backend / infrastructure:** additive only. `AppBudget` (thread-safe, in memory, resets at midnight UTC, `VOICERAG_LLM_REQUESTS_PER_DAY`), taken before each request to the provider; `decode_turn` validates a PureVoice turn; `VectorStore.copy_document_to` copies stored vectors between chats. Retrieval, chunking, prompts, citations and the 0.50 threshold are unchanged.
 - **Security:** a spoken turn is validated on the server before anything is sent. Reused documents live in separate collections. Nothing is written to disk. The app-wide limit counts every request sent, failed ones too.
-- **Tests:** 389 pytest tests (374 before this patch; none removed or weakened). Browser checks with simulated services: 15 stop, 22 extra, 14 cards, 13 flow, 15 chats, 5 mobile, 30 logo, 20 responsive/keyboard/credit, 15 pages and reuse, 11 PureVoice with a simulated microphone, contrast at or above 4.5:1. Real Groq and Cloudflare: one document, one question, one spoken turn (about 5 Groq requests).
+- **Tests:** 398 pytest tests (374 before this patch; none removed or weakened). Browser checks with simulated services: 15 stop, 22 extra, 14 cards, 13 flow, 15 chats, 5 mobile, 30 logo, 20 responsive/keyboard/credit, 15 pages and reuse, 11 PureVoice with a simulated microphone, contrast at or above 4.5:1. Real Groq and Cloudflare: one document, one question, one spoken turn (about 5 Groq requests).
 - **Known limitations:** PureVoice is turn-based, ends a turn after about a second of silence, and is stopped by a button, not by speaking. Not tested on a physical phone, Safari or Firefox. The limit is lost on restart and not shared between instances.
 
 ## PN-003 · Workspace, sources panel, usage allowance and About

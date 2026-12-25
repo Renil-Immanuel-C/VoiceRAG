@@ -38,6 +38,8 @@ An app deployed from a public repository is public by default. Change that under
 8. Open **Privacy & data** and **About VoiceRAG** from the sidebar and come back: the chat is still there. The link to the portfolio opens in a new tab.
 9. Switch to **PureVoice**, allow the microphone, press **Start** and ask a question. It should be answered aloud, then listen again. **Stop** ends it. On a phone, check this on the real device: the project's tests used a simulated microphone in Chrome.
 
+**Messages in the browser console that are not the app's.** On Streamlit Community Cloud, a signed-out visitor's console shows three failed requests (404) from the platform's own page around the app: a Heap script (`sdk.us.heap-api.com/js/heap-.js`) and two calls to `/api/v2/user/details`. None comes from VoiceRAG's files, and nothing in the app needs fixing for them. The same page also makes analytics requests of its own, described in [`SECURITY.md`](SECURITY.md).
+
 `https://<your-app>/_stcore/health` returns `ok` while the server is running.
 
 ## Free-tier limits
@@ -79,6 +81,7 @@ What would be needed before treating it as a **production service**. None of thi
 | Voice cannot be interrupted by speaking, and silence detection is simple | A real-time voice service, which is paid, or much more careful audio work |
 | Browsers and devices tested: Chrome and Edge on Windows | Testing on Safari, Firefox, Android and iPhone |
 | Styling depends partly on Streamlit's internal element identifiers | A check after every Streamlit upgrade, or a different front end |
+| The host may collect its own usage data, and `gatherUsageStats = false` does not switch off every request it makes (see [`SECURITY.md`](SECURITY.md)) | Accepting the platform's terms and saying so, or running elsewhere and inspecting the requests that run makes |
 | No monitoring beyond logs | Error and uptime monitoring that does not collect user content |
 
 **Before any public link:** replace the Groq key and the Cloudflare token (both were pasted into a chat during development), check Zero Data Retention in Groq, check the live app on a real phone, and read the **Check the live app** list above.

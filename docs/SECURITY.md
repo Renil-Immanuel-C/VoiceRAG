@@ -29,7 +29,17 @@ PDF files themselves are never sent to a provider, only their text.
   count is sent to the app to continue it after a reload. Neither contains an identifier, and the app sets no cookie of its own.
 - PDFs and recordings are processed from memory. The app writes neither to disk.
 - Logs contain counts and error types, not file names, questions, document text, keys or provider messages.
+- VoiceRAG's own code contains no analytics, advertising or tracking service, keeps no user accounts and has no conversation database. It does not collect behaviour analytics.
 - The hosting platform and the browser are outside the app's control and have their own logs.
+
+## The hosting platform
+
+On the public demo, Streamlit Community Cloud serves the app and may collect operational, diagnostic or usage information. This is separate from VoiceRAG and cannot be turned off from the repository.
+- `gatherUsageStats = false` in `.streamlit/config.toml` is set, but it does not necessarily switch off every request the platform makes. A browser inspection of the live deployment on 2026-12-19 (signed out, Chrome, field names and addresses only; values were not kept) saw:
+  - on the platform's own page around the app: requests to Google Analytics, Google Tag Manager, DoubleClick, Heap and Segment;
+  - inside the app's frame: a Streamlit usage report sent to `webhooks.fivetran.com`, with fields such as a session id, the page address, the Streamlit version, browser details and load timings.
+- None of that comes from VoiceRAG's code (a test checks that the repository names none of these services). Question and document text were not among the field names seen, but what the platform collects or keeps on its servers has **not** been verified, so this project does not promise that a hosted deployment is free of tracking or telemetry.
+- Running the app elsewhere would not involve the platform's page, but this project has not inspected the browser requests of a self-hosted run, so it makes no claim about them. The AI providers' handling of data is described above and is unchanged.
 
 ## Protections
 
